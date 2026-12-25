@@ -730,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "gpt-cdp"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "anyhow",
  "gpt-core",
@@ -743,7 +743,7 @@ dependencies = [
 
 [[package]]
 name = "gpt-cli"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "anyhow",
  "arboard",
@@ -754,6 +754,7 @@ dependencies = [
  "gpt-core",
  "gpt-harness",
  "image",
+ "libc",
  "ratatui",
  "reqwest",
  "serde",
@@ -764,7 +765,7 @@ dependencies = [
 
 [[package]]
 name = "gpt-core"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "anyhow",
  "chrono",
@@ -779,7 +780,7 @@ dependencies = [
 
 [[package]]
 name = "gpt-harness"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "anyhow",
  "gpt-core",
@@ -789,7 +790,7 @@ dependencies = [
 
 [[package]]
 name = "gpt-pow"
-version = "0.7.4"
+version = "0.7.5"
 dependencies = [
  "base64 0.22.1",
  "ryu-js",

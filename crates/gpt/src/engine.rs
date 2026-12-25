@@ -38,10 +38,7 @@ pub fn repl() -> Result<()> {
 
     let c = client()?;
     let m = model();
-    // Line REPL default — ratatui only when GPT_TUI=1 (avoids raw-mode hangs in agents/WSL).
-    let want_tui = std::env::var("GPT_TUI").ok().as_deref() == Some("1");
-
-    if want_tui
+    if crate::stdin_paste::want_ratatui_tui()
         && std::io::stdin().is_terminal()
         && std::io::stdout().is_terminal()
     {
@@ -53,24 +50,32 @@ pub fn repl() -> Result<()> {
 fn repl_stdio(c: ChatClient, model: String) -> Result<()> {
     use std::io::{self, BufRead, Write};
 
-    eprintln!(
-        "ChatGPT (Rust) — /paste /list /quit · model {model} · GPT_TUI=1 for UI + Ctrl+V"
-    );
+    if crate::stdin_paste::herdr_pane() {
+        eprintln!(
+            "Herdr pane: line REPL (cola com Ctrl+Shift+V, /paste, ou Shift+Insert). GPT_TUI=force para TUI."
+        );
+    }
+    eprintln!("ChatGPT (Rust) — /paste prompts multiline · /list /quit · model {model}");
     let mut thread = ThreadState::new_chat();
     let mut injected: Option<String> = None;
     loop {
         print!("chatgpt› ");
         io::stdout().flush()?;
-        let line = if let Some(s) = injected.take() {
+        let mut line = if let Some(s) = injected.take() {
             s
+        } else if let Some(pending) = crate::stdin_paste::drain_pending() {
+            pending
         } else {
-            let mut line = String::new();
-            let n = io::stdin().read_line(&mut line)?;
+            let mut buf = String::new();
+            let n = io::stdin().read_line(&mut buf)?;
             if n == 0 {
                 break;
             }
-            line.trim().to_string()
+            buf
         };
+        if line.ends_with('\n') {
+            line = line.trim_end_matches('\n').to_string();
+        }
         let line = line.trim();
         if line.is_empty() {
             continue;

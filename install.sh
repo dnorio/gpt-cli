@@ -45,6 +45,6 @@ if [[ -x "$BIN/gpt" ]]; then
 fi
 ENV_SH="$CFG/env.sh"
 if [[ -f "$ENV_SH" ]] && ! grep -q '^export GPT_TUI=' "$ENV_SH" 2>/dev/null; then
-  printf '\n# Rust chat UI (Ctrl+V paste)\nexport GPT_TUI=1\n' >>"$ENV_SH"
+  printf '\n# Rust TUI: off in Herdr (paste breaks). Use /paste or GPT_TUI=force\nexport GPT_TUI=1\n' >>"$ENV_SH"
   echo "appended GPT_TUI=1 to $ENV_SH"
 fi

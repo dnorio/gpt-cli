@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.5] - 2026-12-25
+
+### Fixed
+- **Herdr pane:** no raw TUI (`TERM_PROGRAM=herdr`) — line REPL + terminal paste drain.
+- Binary loads `~/.config/gpt-cli/env.sh` on start (panes without `source`).
+- TUI: F2 / Shift+Insert paste; `/paste` for multiline prompts.
+
 ## [0.7.4] - 2026-12-25
 
 ### Fixed
@@ -60,6 +67,7 @@
 
 English public release, Herdr integration, Rust launcher (delegated to Python).
 
+[0.7.5]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.5
 [0.7.4]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.4
 [0.7.3]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.3
 [0.7.2]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.2

@@ -180,6 +180,12 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
                     {
                         spawn_paste(&mut app, &tx);
                     }
+                    KeyCode::Insert if key.modifiers.contains(KeyModifiers::SHIFT) => {
+                        spawn_paste(&mut app, &tx);
+                    }
+                    KeyCode::F(2) => {
+                        spawn_paste(&mut app, &tx);
+                    }
                     KeyCode::Char(c) => {
                         app.input.push(c);
                         app.log_dirty = true;

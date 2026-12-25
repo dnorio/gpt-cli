@@ -3,8 +3,10 @@ mod cdp;
 mod clipboard;
 mod doctor;
 mod engine;
+mod env_bootstrap;
 mod env_cmd;
 mod run;
+mod stdin_paste;
 mod sync;
 mod tui;
 
@@ -92,6 +94,7 @@ enum Commands {
 }
 
 fn main() -> Result<()> {
+    env_bootstrap::load_config_env();
     let cli = Cli::parse();
     if std::env::var("GPT_DRY_RUN").as_deref() == Ok("1") {
         eprintln!("gpt-dry-run: {:?}", std::env::args().collect::<Vec<_>>());
