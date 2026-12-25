@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Mata sends/travas gpty + sync CDP. REPL gpt-chat segue (só libera o hang).
+set -uo pipefail
+
+n=0
+for pat in 'gpty\.main' 'gpty_entry\.py' 'gpt-interactive\.py' 'gpt-sync-cdp\.py'; do
+  if pkill -TERM -f "$pat" 2>/dev/null; then
+  n=$((n + 1))
+  fi
+done
+sleep 0.4
+for pat in 'gpty\.main' 'gpty_entry\.py' 'gpt-interactive\.py' 'gpt-sync-cdp\.py'; do
+  pkill -KILL -f "$pat" 2>/dev/null || true
+done
+rm -f "${HOME}/.config/gpt-cli/.send.lock" 2>/dev/null || true
+
+if [[ "${1:-}" == "--all" ]]; then
+  pkill -TERM -f 'gpt-chat\.py' 2>/dev/null || true
+  sleep 0.2
+  pkill -KILL -f 'gpt-chat\.py' 2>/dev/null || true
+  echo "gpty/sync + REPL encerrados."
+else
+  echo "gpty/sync encerrados (REPL intacto). gpt-kill --all fecha REPL também."
+fi

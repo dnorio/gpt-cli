@@ -1,0 +1,52 @@
+id = "dnorio.chatgpt-web"
+name = "ChatGPT Web"
+version = "0.2.0"
+min_herdr_version = "0.7.0"
+description = "chatgpt.com Plus — harness com tools locais (read/list/shell), sync CDP"
+platforms = ["linux", "macos", "windows"]
+
+[[startup]]
+command = ["python3", "scripts/startup.sh"]
+platforms = ["linux", "macos", "windows"]
+
+[[actions]]
+id = "sync"
+title = "Sync sessão (Chrome CDP :9222)"
+contexts = ["workspace", "global"]
+command = ["bash", "scripts/sync.sh"]
+
+[[actions]]
+id = "sync-sniff"
+title = "Sync bundle (Enter numa msg na aba ChatGPT)"
+contexts = ["workspace", "global"]
+command = ["bash", "scripts/sync-sniff.sh"]
+
+[[actions]]
+id = "open"
+title = "Abrir ChatGPT harness"
+contexts = ["workspace", "global"]
+command = ["bash", "scripts/open-app.sh"]
+
+[[actions]]
+id = "open-chat"
+title = "Abrir ChatGPT chat (sem harness)"
+contexts = ["workspace", "global"]
+command = ["bash", "scripts/open-chat.sh"]
+
+[[actions]]
+id = "sync-agents"
+title = "Sincronizar agentes Herdr (ChatGPT + Grok Build)"
+contexts = ["workspace", "global"]
+command = ["bash", "scripts/sync-agents.sh"]
+
+[[panes]]
+id = "app"
+title = "ChatGPT Harness"
+placement = "zoomed"
+command = ["bash", "scripts/herdr-app.sh"]
+
+[[panes]]
+id = "zero"
+title = "ChatGPT — Project Zero (REPL)"
+placement = "split"
+command = ["bash", "scripts/repl-zero.sh"]

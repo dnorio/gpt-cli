@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2155
+set -euo pipefail
+
+GPT_CLI_CFG="${GPT_CLI_CFG:-${HOME}/.config/gpt-cli}"
+CHAT="${GPT_CLI_CFG}/gpt-interactive.py"
+HARNESS="${GPT_CLI_CFG}/gpt-harness-interactive.py"
+PLAIN="${GPT_CLI_CFG}/gpt-chat.py"
+BOOT="${GPT_CLI_CFG}/gpt-autobootstrap.py"
+
+_dry() {
+  if [[ "${GPT_DRY_RUN:-}" == "1" ]]; then
+    printf 'gpt-dry-run: %s\n' "$*"
+    exit 0
+  fi
+}
+
+_chat() {
+  export GPT_SKIP_BOOT="${GPT_SKIP_BOOT:-1}"
+  export GPT_SKIP_LAYOUT="${GPT_SKIP_LAYOUT:-1}"
+  unset GPT_PLAIN
+  if [[ "${GPT_PLAIN_FORCE:-}" == "1" ]]; then
+    if [[ "${GPT_SKIP_BOOT:-}" != "1" ]]; then
+      python3 "$BOOT" --quiet --no-pane 2>/dev/null || true
+    fi
+    _dry "exec python3 $PLAIN"
+    exec python3 "$PLAIN"
+  fi
+  _dry "exec python3 $CHAT"
+  exec python3 "$CHAT"
+}
+
+# Default primeiro: set -u quebra "$1" se avaliar antes com zero args.
+if [[ $# -eq 0 ]]; then
+  export GPT_SKIP_BOOT="${GPT_SKIP_BOOT:-1}"
+  export GPT_SKIP_LAYOUT="${GPT_SKIP_LAYOUT:-1}"
+  _dry "exec python3 $HARNESS"
+  exec python3 "$HARNESS"
+fi
+
+cmd="${1}"
+shift
+
+case "${cmd}" in
+  restart|reload)
+    exec "${HOME}/bin/gpt-restart"
+    ;;
+  continue|-c)
+    export GPT_CONTINUE=1
+    _chat
+    ;;
+  chat)
+    _chat
+    ;;
+  harness|agent)
+    export GPT_SKIP_BOOT="${GPT_SKIP_BOOT:-1}"
+    export GPT_SKIP_LAYOUT="${GPT_SKIP_LAYOUT:-1}"
+    _dry "exec python3 $HARNESS"
+    exec python3 "$HARNESS"
+    ;;
+  keys|atalhos)
+    exec cat "${GPT_CLI_CFG}/GPT-TUI.md"
+    ;;
+  layout)
+    GPT_SKIP_LAYOUT=0 exec python3 "${GPT_CLI_CFG}/herdr_layout.py"
+    ;;
+  sync)
+    exec python3 "${GPT_CLI_CFG}/gpt-sync-cdp.py" "$@"
+    ;;
+  kill)
+    exec "${HOME}/bin/gpt-kill" "$@"
+    ;;
+  doctor|check)
+    exec python3 "${GPT_CLI_CFG}/gpt_doctor.py"
+    ;;
+  env)
+    exec python3 "${GPT_CLI_CFG}/gpt_env.py" "$@"
+    ;;
+  -h|--help)
+    cat <<'EOF'
+gpt — ChatGPT no terminal
+
+  gpt              agente no workspace (default)
+  gpt chat         só conversa
+  gpt agent        igual ao default
+  gpt continue     última thread (chat)
+  gpt keys         atalhos
+  gpt layout       janela Herdr
+  gpt doctor       checagens
+  gpt env          variáveis Herdr
+  gpt sync         credenciais via Chrome :9222
+  gpt restart      mata trava + reabre no painel
+  gpt go           layout + creds + abrir
+  GPT_PLAIN_FORCE=1 gpt  REPL legado
+  gpt herdr        plugin Herdr
+  gpt cli …        gpty sem patches
+EOF
+    exit 0
+    ;;
+  herdr)
+    exec "${HOME}/bin/gpt-herdr"
+    ;;
+  go)
+    exec "${GPT_CLI_CFG}/gpt_quickstart.sh" "$@"
+    ;;
+  cli)
+  # fallthrough to gpty.main
+    ;;
+  *)
+    set -- "${cmd}" "$@"
+    ;;
+esac
+
+# shellcheck source=/dev/null
+source "${HOME}/bin/_gpt-exec.sh"
+_gpt_run "$@"

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Mata gpty preso, layout ChatGPT, reabre gpt no painel Herdr.
+set -euo pipefail
+export PATH="${HOME}/bin:${PATH}"
+# shellcheck source=/dev/null
+[[ -f "${HOME}/.config/gpt-cli/env.sh" ]] && source "${HOME}/.config/gpt-cli/env.sh"
+
+GPT_CLI_CFG="${GPT_CLI_CFG:-${HOME}/.config/gpt-cli}"
+CFG="${GPT_CLI_CFG}"
+"${HOME}/bin/gpt-kill" 2>/dev/null || true
+
+herdr status client >/dev/null 2>&1 || {
+  echo "Herdr offline — roda: gpt (TTY local) ou herdr"
+  exec python3 "${CFG}/gpt-harness-interactive.py"
+}
+
+python3 "${CFG}/herdr_layout.py" --quiet 2>/dev/null || true
+herdr agent focus chatgpt 2>/dev/null || true
+
+PANE="$(python3 -c "import sys; sys.path.insert(0,'${CFG}'); from herdr_ipc import pick_chatgpt_pane; print(pick_chatgpt_pane() or '')")"
+if [[ -z "${PANE}" ]]; then
+  echo "Sem painel ChatGPT — plugin ChatGPT Web ou: gpt layout"
+  exec python3 "${CFG}/gpt-harness-interactive.py"
+fi
+
+herdr pane run "${PANE}" reset 2>/dev/null || true
+sleep 0.3
+herdr pane run "${PANE}" gpt
+python3 "${CFG}/herdr_ipc.py" sync-chatgpt idle 2>/dev/null || true
+echo "Harness no painel ${PANE} — foco Herdr → workspace ChatGPT"

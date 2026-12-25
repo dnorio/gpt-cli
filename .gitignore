@@ -1,0 +1,17 @@
+rust/gpt/target/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+
+# runtime / máquina local
+env.sh
+.auth-server*
+auth-server.log
+.herdr-*
+scratch-conversation-id
+herdr-chatgpt-session-id

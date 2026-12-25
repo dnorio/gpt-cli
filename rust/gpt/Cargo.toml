@@ -1,0 +1,24 @@
+[package]
+name = "gpt-cli"
+version = "0.5.0"
+# keep in sync with /VERSION
+edition = "2021"
+description = "gpt command — launcher and distro for gpt-cli + gpty"
+license = "MIT"
+repository = "https://github.com/dnorio/gpt-cli"
+
+[[bin]]
+name = "gpt"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls", "json"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

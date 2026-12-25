@@ -1,0 +1,84 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            name: linux-x86_64
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-latest
+            name: linux-aarch64
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            name: macos-x86_64
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            name: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/gpt
+      - name: cross deps (linux aarch64)
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+          echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> "$GITHUB_ENV"
+      - name: cargo build
+        working-directory: rust/gpt
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: package
+        env:
+          VER: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${VER#v}"
+          STAGE="dist/gpt-cli-${VER}-${{ matrix.name }}"
+          mkdir -p "$STAGE/bin" "$STAGE/share/gpt-cli"
+          cp "rust/gpt/target/${{ matrix.target }}/release/gpt" "$STAGE/bin/gpt"
+          chmod +x "$STAGE/bin/gpt"
+          rsync -a \
+            --exclude '.git' --exclude 'rust' --exclude 'tests' --exclude 'dist' \
+            --exclude 'target' --exclude '.github' \
+            ./ "$STAGE/share/gpt-cli/"
+          tar -czf "dist/gpt-cli-${VER}-${{ matrix.name }}.tar.gz" -C dist "gpt-cli-${VER}-${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: cp scripts/install-release.sh dist/install-release.sh && chmod +x dist/install-release.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/**
+            dist/install-release.sh
+          generate_release_notes: true
