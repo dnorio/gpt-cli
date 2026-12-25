@@ -1,0 +1,14 @@
+[package]
+name = "gpt-harness"
+version.workspace = true
+description = "Workspace agent harness loop (Rust)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1"
+gpt-core = { path = "../gpt-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

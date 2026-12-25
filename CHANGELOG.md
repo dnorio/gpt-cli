@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0] - 2026-12-25
+
+### Added
+- `gpt-cdp`: Chrome CDP credential capture (`gpt sync` Rust, flags `--no-reload`, `--sniff-send`, `--wait`, `--auto`).
+- `gpt-harness`: workspace JSON tool loop (`gpt agent` default, `list_files` / `read_file` / `shell`).
+- Rust `gpt doctor`: creds, CDP, Herdr, repo secret scan (no gpty CSS probe).
+- `gpt-core`: `headers_to_creds`, `save_credentials`, thread resume via `conversation_id`.
+
+### Changed
+- `gpt sync` / `gpt doctor` / `gpt agent` no longer spawn Python on the hot path.
+- `GPT_LEGACY=1 gpt agent` still uses Python harness + Textual TUI.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added
@@ -18,5 +30,6 @@
 
 English public release, Herdr integration, Rust launcher (delegated to Python).
 
+[0.7.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.0
 [0.6.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.6.0
 [0.5.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.5.0

@@ -8,11 +8,11 @@ test:
 	pytest -q
 
 rust:
-	cargo build --release --manifest-path $(RUST_DIR)/Cargo.toml
+	cargo build --release -p gpt-cli
 
 rust-install: rust
 	install -d $(HOME)/bin
-	install -m 755 $(RUST_DIR)/target/release/gpt $(HOME)/bin/gpt
+	install -m 755 target/release/gpt $(HOME)/bin/gpt
 
 lint:
 	ruff check gpt_*.py gpty_*.py tests/ || true
@@ -21,4 +21,4 @@ install:
 	./install.sh
 
 doctor:
-	python3 gpt_doctor.py
+	cargo run --release -p gpt-cli -- doctor 2>/dev/null || python3 gpt_doctor.py

@@ -1,12 +1,14 @@
-# Rust engine (`gpt-cli` 0.6+)
+# Rust engine (`gpt-cli` 0.7+)
 
-**gpt-cli** is a standalone Rust project. The ChatGPT web client lives in this repo:
+ChatGPT web client ships entirely from this workspace:
 
 | Crate | Role |
 |-------|------|
-| `crates/gpt` | `gpt` binary (CLI) |
-| `crates/gpt-core` | Credentials, HTTP API, SSE replies |
-| `crates/gpt-pow` | Proof-of-work (ported from upstream gpty, MIT) |
+| `crates/gpt` | `gpt` binary — CLI, doctor, sync |
+| `crates/gpt-core` | Credentials, HTTP API, SSE, thread resume |
+| `crates/gpt-pow` | Proof-of-work (MIT, from jerlendds/gpty) |
+| `crates/gpt-cdp` | Chrome CDP → `~/.chatgpt/creds.json` |
+| `crates/gpt-harness` | Workspace agent JSON tool loop |
 
 ## Build
 
@@ -15,25 +17,26 @@ cargo build --release -p gpt-cli
 install -m 755 target/release/gpt ~/bin/gpt
 ```
 
-Or `make rust-install` (Makefile points at `crates/gpt`).
+Or `make rust-install` / `./install.sh`.
 
 ## Commands (Rust)
 
-| Command | Status |
+| Command | Notes |
 |---------|--------|
-| `gpt` / `gpt chat` | REPL (`gpt-core`) |
-| `gpt list` | Thread titles |
-| `gpt send '…'` | One-shot send (new chat; needs fresh CDP bundle) |
+| `gpt` / `gpt chat` | Interactive REPL |
+| `gpt agent` | Harness (`list_files`, `read_file`, `shell`) |
+| `gpt sync` | `--no-reload`, `--sniff-send`, `--wait`, `--auto` |
+| `gpt doctor` | Creds, CDP, Herdr, repo secret scan |
+| `gpt list` | Recent conversations |
+| `gpt send '…'` | New or resumed thread (`--conversation-id`) |
 | `gpt probe` | Version + CDP |
 
-## Still Python (temporary)
-
-CDP sync, Herdr layout, doctor, workspace harness TUI — `GPT_LEGACY=1 gpt agent` until ported.
+Legacy: `GPT_LEGACY=1 gpt agent` (Python Textual), `gpt env`, `gpt layout`, `gpt cli`.
 
 ## Credentials
 
-Same as before: `~/.chatgpt/creds.json` with `auth`, `cookie`, and sentinel fields from `gpt sync` (Chrome CDP).
+`~/.chatgpt/creds.json` — `auth`, `cookie`, sentinel `chatreq` / `turnstile` / `proof` from `gpt sync` (Chrome on `127.0.0.1:9222`).
 
-## Relation to `dnorio/gpty`
+## gpty fork
 
-The public **[dnorio/gpty](https://github.com/dnorio/gpty)** fork is **deprecated** for new work; do not sync jerlendds for product features. PoW code is vendored in `crates/gpt-pow` with attribution.
+**[dnorio/gpty](https://github.com/dnorio/gpty)** is deprecated for product work. Do not treat it as the engine.

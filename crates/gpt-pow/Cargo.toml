@@ -1,6 +1,6 @@
 [package]
 name = "gpt-pow"
-version = "0.1.0"
+version.workspace = true
 description = "ChatGPT web proof-of-work (ported from gpty, pure Rust)"
 edition.workspace = true
 license.workspace = true

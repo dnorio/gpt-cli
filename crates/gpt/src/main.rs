@@ -1,10 +1,15 @@
 mod cfg;
 mod cdp;
+mod doctor;
 mod engine;
+mod env_cmd;
 mod run;
+mod sync;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -44,15 +49,23 @@ enum Commands {
     Keys,
     Layout,
     Sync {
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
+        #[arg(long)]
+        no_reload: bool,
+        #[arg(long)]
+        sniff_send: bool,
+        #[arg(long)]
+        auto: bool,
+        #[arg(long)]
+        wait: Option<f64>,
+        #[arg(long)]
+        credentials: Option<String>,
     },
     Doctor,
     #[command(visible_alias = "check")]
     Check,
     Env {
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
+        #[arg(long)]
+        register: bool,
     },
     Kill {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
@@ -93,9 +106,15 @@ fn main() -> Result<()> {
         }) => engine::send(&message, conversation_id.as_deref())?,
         Some(Commands::Keys) => run::cat_keys()?,
         Some(Commands::Layout) => run::legacy_python("herdr_layout.py", &[])?,
-        Some(Commands::Sync { args }) => run::legacy_python("gpt-sync-cdp.py", &args)?,
-        Some(Commands::Doctor | Commands::Check) => run::legacy_python("gpt_doctor.py", &[])?,
-        Some(Commands::Env { args }) => run::legacy_python("gpt_env.py", &args)?,
+        Some(Commands::Sync {
+            no_reload,
+            sniff_send,
+            auto,
+            wait,
+            credentials,
+        }) => sync::run(no_reload, sniff_send, auto, wait, credentials)?,
+        Some(Commands::Doctor | Commands::Check) => doctor::run()?,
+        Some(Commands::Env { register }) => env_cmd::run(register)?,
         Some(Commands::Kill { args }) => run::shell_bin("gpt-kill", &args)?,
         Some(Commands::Restart | Commands::Reload) => run::shell_bin("gpt-restart", &[])?,
         Some(Commands::Go { args }) => run::bash_script("gpt_quickstart.sh", &args)?,

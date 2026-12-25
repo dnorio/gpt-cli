@@ -1,6 +1,6 @@
 [package]
 name = "gpt-cli"
-version = "0.6.0"
+version.workspace = true
 # keep in sync with /VERSION
 edition.workspace = true
 description = "ChatGPT in the terminal — native Rust client"
@@ -15,6 +15,9 @@ path = "src/main.rs"
 anyhow = "1"
 clap = { version = "4", features = ["derive", "env"] }
 dirs = "6"
+gpt-cdp = { path = "../gpt-cdp" }
 gpt-core = { path = "../gpt-core" }
+gpt-harness = { path = "../gpt-harness" }
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls", "json"] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"

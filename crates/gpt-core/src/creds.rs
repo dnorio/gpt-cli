@@ -1,10 +1,10 @@
 use crate::error::CoreError;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct Credentials {
     pub auth: Option<String>,
@@ -23,6 +23,8 @@ pub struct Credentials {
     pub proof: Option<String>,
     pub p: Option<Value>,
     pub issued_at: Option<f64>,
+    pub expires_at: Option<Value>,
+    pub cookie_scope: Option<String>,
     #[serde(default)]
     pub headers: HashMap<String, String>,
 }
@@ -66,6 +68,104 @@ pub fn credentials_path() -> PathBuf {
                 .unwrap_or_else(|| PathBuf::from("/"))
                 .join(".chatgpt/creds.json")
         })
+}
+
+const FIELD_MAP: &[(&str, &str)] = &[
+    ("oai-device-id", "device"),
+    ("oai-session-id", "session"),
+    ("oai-client-version", "version"),
+    ("oai-client-build-number", "build"),
+    ("oai-language", "lang"),
+    ("oai-echo-logs", "echo"),
+    ("oai-telemetry", "telemetry"),
+    ("oai-genui-client-actions", "genui"),
+    ("chatgpt-account-id", "account"),
+];
+
+/// Build credentials from captured HTTP headers (DevTools / CDP).
+pub fn headers_to_creds(headers: &HashMap<String, String>) -> Result<Credentials, CoreError> {
+    let auth = headers
+        .get("authorization")
+        .cloned()
+        .ok_or_else(|| CoreError::Creds("missing authorization in capture".into()))?;
+    let cookie = headers
+        .get("cookie")
+        .cloned()
+        .ok_or_else(|| CoreError::Creds("missing cookie in capture".into()))?;
+    let mut creds = Credentials {
+        auth: Some(auth),
+        cookie: Some(Value::String(cookie)),
+        device: None,
+        session: None,
+        version: None,
+        build: None,
+        lang: None,
+        echo: None,
+        telemetry: None,
+        genui: None,
+        account: None,
+        chatreq: headers.get("openai-sentinel-chat-requirements-token").cloned(),
+        turnstile: headers.get("openai-sentinel-turnstile-token").cloned(),
+        proof: headers.get("openai-sentinel-proof-token").cloned(),
+        p: None,
+        issued_at: Some(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs_f64())
+                .unwrap_or(0.0),
+        ),
+        expires_at: None,
+        cookie_scope: Some("devtools-import".into()),
+        headers: HashMap::new(),
+    };
+  for (hdr, field) in FIELD_MAP {
+        if let Some(v) = headers.get(*hdr) {
+            set_field(&mut creds, field, v.clone());
+        }
+    }
+    for name in ["x-oai-is-pending-updates", "x-oai-is-client-observation"] {
+        if let Some(v) = headers.get(name) {
+            creds.headers.insert(name.to_string(), v.clone());
+        }
+    }
+    Ok(creds)
+}
+
+fn set_field(creds: &mut Credentials, field: &str, value: String) {
+    match field {
+        "device" => creds.device = Some(value),
+        "session" => creds.session = Some(value),
+        "version" => creds.version = Some(value),
+        "build" => creds.build = Some(value),
+        "lang" => creds.lang = Some(value),
+        "echo" => creds.echo = Some(value),
+        "telemetry" => creds.telemetry = Some(value),
+        "genui" => creds.genui = Some(value),
+        "account" => creds.account = Some(value),
+        _ => {}
+    }
+}
+
+/// Atomic write with mode 0600.
+pub fn save_credentials(path: &Path, creds: &Credentials) -> Result<(), CoreError> {
+    let parent = path.parent().ok_or_else(|| CoreError::Creds("no parent dir".into()))?;
+    std::fs::create_dir_all(parent).map_err(|e| CoreError::Creds(e.to_string()))?;
+    let tmp = path.with_extension("json.tmp");
+    let body = serde_json::to_string_pretty(creds).map_err(|e| CoreError::Creds(e.to_string()))?;
+    std::fs::write(&tmp, format!("{body}\n")).map_err(|e| CoreError::Creds(e.to_string()))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600))
+            .map_err(|e| CoreError::Creds(e.to_string()))?;
+    }
+    std::fs::rename(&tmp, path).map_err(|e| CoreError::Creds(e.to_string()))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+    }
+    Ok(())
 }
 
 pub fn load_credentials(path: &Path) -> Result<Credentials, CoreError> {

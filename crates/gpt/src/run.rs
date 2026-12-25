@@ -2,12 +2,16 @@ use crate::cfg;
 use anyhow::{Context, Result};
 use std::path::Path;
 use std::process::Command;
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
 
 pub fn harness() -> Result<()> {
-    anyhow::bail!(
-        "Workspace agent harness is being rewritten in Rust.\n\
-         Use `gpt chat` for web chat, or `GPT_LEGACY=1 gpt agent` for the Python harness."
-    )
+    let root = cfg::config_root()?;
+    let system = root.join("harness/SYSTEM.md");
+    if !system.is_file() {
+        anyhow::bail!("missing {}", system.display());
+    }
+    gpt_harness::run_interactive(Some(&system))
 }
 
 pub fn chat(continue_thread: bool) -> Result<()> {

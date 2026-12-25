@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use gpt_core::{credentials_path, load_credentials, ChatClient};
+use gpt_core::{credentials_path, load_credentials, ChatClient, ThreadState};
 
 fn model() -> String {
     std::env::var("GPT_MODEL").unwrap_or_else(|_| "gpt-4o".into())
@@ -21,18 +21,25 @@ pub fn list(limit: u32) -> Result<()> {
 
 pub fn send(message: &str, conversation_id: Option<&str>) -> Result<()> {
     let c = client()?;
-    let out = c.send(message, conversation_id)?;
+    let mut thread = ThreadState::new_chat();
+    if let Some(id) = conversation_id {
+        let (parent, _) = c.resume_parent_id(id)?;
+        thread.conversation_id = Some(id.trim().trim_start_matches("WEB:").to_string());
+        thread.parent_message_id = parent;
+    }
+    let out = c.send(message, &thread)?;
     eprintln!("[conversation {}]", out.conversation_id);
     println!("{}", out.text);
     Ok(())
 }
 
 pub fn repl() -> Result<()> {
-    use std::io::{self, BufRead, Write};
+    use std::io::{self, Write};
+    use std::io::BufRead;
 
     let c = client()?;
     eprintln!("ChatGPT (Rust) — /list /quit · model {}", model());
-  let mut conversation: Option<String> = None;
+    let mut thread = ThreadState::new_chat();
     loop {
         print!("chatgpt› ");
         io::stdout().flush()?;
@@ -55,11 +62,11 @@ pub fn repl() -> Result<()> {
             continue;
         }
         if line == "/new" {
-            conversation = None;
+            thread = ThreadState::new_chat();
             continue;
         }
-        let out = c.send(line, conversation.as_deref())?;
-        conversation = Some(out.conversation_id);
+        let out = c.send(line, &thread)?;
+        thread.apply_send(&out);
         println!("\n{}\n", out.text);
     }
     Ok(())

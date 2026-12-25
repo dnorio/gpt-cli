@@ -8,11 +8,13 @@
 
 All product code is in this repository:
 
-- **`crates/gpt-core`** — HTTP API, credentials, streaming replies  
+- **`crates/gpt-core`** — HTTP API, credentials, streaming, thread resume  
+- **`crates/gpt-cdp`** — Chrome CDP credential capture  
+- **`crates/gpt-harness`** — workspace agent (JSON tools)  
 - **`crates/gpt-pow`** — proof-of-work (MIT, derived from jerlendds/gpty)  
 - **`crates/gpt`** — `gpt` binary  
 
-See [RUST.md](RUST.md). Python under the repo root is **legacy** (CDP sync, Herdr helpers, optional `GPT_LEGACY=1` harness).
+See [RUST.md](RUST.md) and [AGENTS.md](AGENTS.md). Python at repo root is **legacy** (Herdr IPC, `GPT_LEGACY=1` Textual harness).
 
 ## Install
 
@@ -30,11 +32,12 @@ cd gpt-cli && cargo build --release -p gpt-cli && ./install.sh
 ## Usage
 
 ```bash
-gpt sync          # refresh session from Chrome CDP :9222 (legacy script until Rust CDP lands)
-gpt               # Rust chat REPL (default)
+gpt sync          # creds from Chrome CDP :9222 (--sniff-send after a manual message if needed)
+gpt               # chat REPL (default)
+gpt agent         # workspace harness (Rust; GPT_LEGACY=1 for Python TUI)
 gpt list          # conversations
-gpt send 'hi'     # one-shot (new chat; needs fresh sentinel bundle from sync)
-gpt doctor        # health (legacy)
+gpt send 'hi'     # one-shot (needs sentinel bundle from sync)
+gpt doctor        # creds, CDP, Herdr, repo checks
 ```
 
 Requires a logged-in **chatgpt.com** tab in Chrome with remote debugging on `127.0.0.1:9222`.

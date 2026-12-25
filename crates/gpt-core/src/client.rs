@@ -25,6 +25,26 @@ pub struct SendResult {
     pub message_id: String,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct ThreadState {
+    pub conversation_id: Option<String>,
+    pub parent_message_id: String,
+}
+
+impl ThreadState {
+    pub fn new_chat() -> Self {
+        Self {
+            conversation_id: None,
+            parent_message_id: "client-created-root".into(),
+        }
+    }
+
+    pub fn apply_send(&mut self, result: &SendResult) {
+        self.conversation_id = Some(result.conversation_id.clone());
+        self.parent_message_id = result.message_id.clone();
+    }
+}
+
 pub struct ChatClient {
     creds: Credentials,
     http: Client,
@@ -199,13 +219,61 @@ impl ChatClient {
         Ok(out)
     }
 
-    pub fn send(&self, message: &str, conversation_id: Option<&str>) -> Result<SendResult, CoreError> {
+    pub fn get_conversation(&self, conversation_id: &str) -> Result<Value, CoreError> {
+        let id = conversation_id.trim().trim_start_matches("WEB:");
+        if id.is_empty() {
+            return Err(CoreError::Other(anyhow::anyhow!("empty conversation id")));
+        }
+        let path = format!("/backend-api/conversation/{id}");
+        let referer = format!("{BASE}/c/{id}");
+        let headers = self.map_headers(&path, &referer, None, &[])?;
+        let resp = self
+            .http
+            .get(format!("{BASE}{path}"))
+            .headers(headers)
+            .send()?;
+        self.check(resp.status(), &path)?;
+        Ok(resp.json()?)
+    }
+
+    /// Active branch parent message id for continuing a web thread.
+    pub fn resume_parent_id(&self, conversation_id: &str) -> Result<(String, Option<String>), CoreError> {
+        let history = self.get_conversation(conversation_id)?;
+        let mapping = history
+            .get("mapping")
+            .and_then(|v| v.as_object())
+            .ok_or_else(|| CoreError::Other(anyhow::anyhow!("conversation missing mapping")))?;
+        let current = history
+            .get("current_node")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| CoreError::Other(anyhow::anyhow!("conversation missing current_node")))?;
+        let node = mapping
+            .get(current)
+            .and_then(|v| v.as_object())
+            .ok_or_else(|| CoreError::Other(anyhow::anyhow!("invalid current node")))?;
+        let parent = node
+            .get("message")
+            .and_then(|m| m.get("id"))
+            .and_then(|v| v.as_str())
+            .unwrap_or(current);
+        let model = history
+            .get("default_model_slug")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        Ok((parent.to_string(), model))
+    }
+
+    pub fn send(
+        &self,
+        message: &str,
+        thread: &ThreadState,
+    ) -> Result<SendResult, CoreError> {
         if !self.creds.sentinel_ok() {
             return Err(CoreError::Challenge(
                 "missing chatreq/turnstile/proof — run gpt sync (Chrome CDP)".into(),
             ));
         }
-        let referer = match conversation_id {
+        let referer = match &thread.conversation_id {
             Some(id) => format!("{BASE}/c/{id}"),
             None => format!("{BASE}/c/WEB:{}", Uuid::new_v4()),
         };
@@ -232,16 +300,7 @@ impl ChatClient {
 
         let body = self.base_body(CONVERSATION)?;
         let prepare = self.base_body(PREPARE)?;
-        let parent = conversation_id
-            .map(|_| "needs-parent")
-            .unwrap_or("client-created-root");
-
-        // New chat only in this MVP (resume needs parent_message_id from API)
-        if conversation_id.is_some() {
-            return Err(CoreError::Other(anyhow::anyhow!(
-                "resume on existing thread: coming soon — use a new message without --conversation-id"
-            )));
-        }
+        let parent = thread.parent_message_id.as_str();
 
         let mut prepare_body = prepare;
         prepare_body["parent_message_id"] = json!(parent);
@@ -279,6 +338,9 @@ impl ChatClient {
         send_body["parent_message_id"] = json!(parent);
         send_body["model"] = json!(self.model);
         send_body["client_prepare_state"] = json!("success");
+        if let Some(cid) = &thread.conversation_id {
+            send_body["conversation_id"] = json!(cid);
+        }
         let user_msg = json!({
             "id": Uuid::new_v4().to_string(),
             "author": { "role": "user" },
