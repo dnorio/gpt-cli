@@ -1,0 +1,133 @@
+mod cfg;
+mod cdp;
+mod engine;
+mod run;
+
+use anyhow::Result;
+use clap::{Parser, Subcommand};
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[derive(Parser)]
+#[command(
+    name = "gpt",
+    version = VERSION,
+    about = "ChatGPT in the terminal (native Rust client)",
+    disable_help_subcommand = false
+)]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Workspace agent harness (Rust port; use GPT_LEGACY=1 for Python)
+    #[command(visible_alias = "agent")]
+    Harness,
+    /// Interactive chat REPL (Rust)
+    Chat,
+    #[command(visible_aliases = ["-c"])]
+    Continue,
+    /// List recent conversations (Rust)
+    List {
+        #[arg(long, default_value_t = 50)]
+        limit: u32,
+    },
+    /// Send one message to a new chat (Rust)
+    Send {
+        message: String,
+        #[arg(long)]
+        conversation_id: Option<String>,
+    },
+    #[command(visible_alias = "keys")]
+    Keys,
+    Layout,
+    Sync {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    Doctor,
+    #[command(visible_alias = "check")]
+    Check,
+    Env {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    Kill {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    Restart,
+    #[command(visible_alias = "reload")]
+    Reload,
+    Go {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    Herdr,
+    /// Legacy gpty Python CLI (requires GPT_PYTHON + uv gpty)
+    Cli {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    Probe,
+}
+
+fn main() -> Result<()> {
+    let cli = Cli::parse();
+    if std::env::var("GPT_DRY_RUN").as_deref() == Ok("1") {
+        eprintln!("gpt-dry-run: {:?}", std::env::args().collect::<Vec<_>>());
+        return Ok(());
+    }
+
+    match cli.cmd {
+        None => run::chat(false)?,
+        Some(Commands::Harness) => run::maybe_legacy_harness()?,
+        Some(Commands::Chat) => run::chat(false)?,
+        Some(Commands::Continue) => run::chat(true)?,
+        Some(Commands::List { limit }) => engine::list(limit)?,
+        Some(Commands::Send {
+            message,
+            conversation_id,
+        }) => engine::send(&message, conversation_id.as_deref())?,
+        Some(Commands::Keys) => run::cat_keys()?,
+        Some(Commands::Layout) => run::legacy_python("herdr_layout.py", &[])?,
+        Some(Commands::Sync { args }) => run::legacy_python("gpt-sync-cdp.py", &args)?,
+        Some(Commands::Doctor | Commands::Check) => run::legacy_python("gpt_doctor.py", &[])?,
+        Some(Commands::Env { args }) => run::legacy_python("gpt_env.py", &args)?,
+        Some(Commands::Kill { args }) => run::shell_bin("gpt-kill", &args)?,
+        Some(Commands::Restart | Commands::Reload) => run::shell_bin("gpt-restart", &[])?,
+        Some(Commands::Go { args }) => run::bash_script("gpt_quickstart.sh", &args)?,
+        Some(Commands::Herdr) => run::shell_bin("gpt-herdr", &[])?,
+        Some(Commands::Cli { args }) => legacy_gpty(&args)?,
+        Some(Commands::Probe) => probe()?,
+    }
+    Ok(())
+}
+
+fn legacy_gpty(args: &[String]) -> Result<()> {
+    let exec_sh = cfg::home_bin().join("_gpt-exec.sh");
+    if !exec_sh.is_file() {
+        anyhow::bail!("_gpt-exec.sh missing — legacy `gpt cli` needs Python gpty installed");
+    }
+    let err = std::process::Command::new("bash")
+        .arg("-ueo")
+        .arg("pipefail")
+        .arg(&exec_sh)
+        .args(args)
+        .exec();
+    Err(anyhow::Error::new(err).context("legacy gpty"))
+}
+
+fn probe() -> Result<()> {
+    let root = cfg::config_root()?;
+    println!("gpt-cli {} ({})", VERSION, root.display());
+    let cdp = std::env::var("CHATGPT_CDP").unwrap_or_else(|_| "http://127.0.0.1:9222".into());
+    match cdp::probe(&cdp) {
+        Ok(info) => println!("CDP: {info}"),
+        Err(e) => println!("CDP: offline ({e})"),
+    }
+    println!("engine: Rust (gpt-core)");
+    Ok(())
+}

@@ -1,61 +1,52 @@
 # gpt-cli
 
-Terminal integration for [gpty](https://github.com/dnorio/gpty): command **`gpt`**, Textual UX patches, optional [Herdr](https://github.com/herdr/herdr) layout, and Chrome CDP credential sync.
+**Native Rust** terminal client for ChatGPT web (Plus/Pro session on chatgpt.com).
 
-> Unofficial client — not affiliated with OpenAI. Uses the same web session as chatgpt.com; keep credentials on your machine only.
+> Unofficial — not affiliated with OpenAI. Credentials stay on your machine (`~/.chatgpt/creds.json`).
 
-## Stack
+## Engine
 
-| Piece | Role |
-|-------|------|
-| [dnorio/gpty](https://github.com/dnorio/gpty) | ChatGPT web client (fork of [jerlendds/gpty](https://github.com/jerlendds/gpty)) |
-| **gpt-cli** | `bin/gpt`, `gpty_*_enhance`, Herdr IPC, `gpt-sync-cdp`, `harness/SYSTEM.md` |
+All product code is in this repository:
 
-Credentials: **`~/.chatgpt/creds.json`** only (mode `600`) — never in this repository.
+- **`crates/gpt-core`** — HTTP API, credentials, streaming replies  
+- **`crates/gpt-pow`** — proof-of-work (MIT, derived from jerlendds/gpty)  
+- **`crates/gpt`** — `gpt` binary  
+
+See [RUST.md](RUST.md). Python under the repo root is **legacy** (CDP sync, Herdr helpers, optional `GPT_LEGACY=1` harness).
 
 ## Install
 
-**User (binary + payload):**
-
 ```bash
 curl -fsSL https://github.com/dnorio/gpt-cli/releases/latest/download/install-release.sh | bash
-cp ~/.config/gpt-cli/env.sh.example ~/.config/gpt-cli/env.sh 2>/dev/null || true
 ```
 
-**Dev (clone):**
+Dev:
 
 ```bash
 git clone https://github.com/dnorio/gpt-cli.git
-cd gpt-cli && make rust-install && ./install.sh
+cd gpt-cli && cargo build --release -p gpt-cli && ./install.sh
 ```
 
-The **`gpt`** launcher is Rust (`rust/gpt`); TUI and agent still run **gpty** (Python). Engine: [jerlendds/gpty](https://github.com/jerlendds/gpty) releases or fork [dnorio/gpty](https://github.com/dnorio/gpty) (upstream sync).
+## Usage
 
-Requires Chrome CDP `127.0.0.1:9222`, Python 3.10+ with gpty, Node 22+, and Chromium (gpty requirements).
+```bash
+gpt sync          # refresh session from Chrome CDP :9222 (legacy script until Rust CDP lands)
+gpt               # Rust chat REPL (default)
+gpt list          # conversations
+gpt send 'hi'     # one-shot (new chat; needs fresh sentinel bundle from sync)
+gpt doctor        # health (legacy)
+```
 
-## Commands
-
-| Command | Action |
-|---------|--------|
-| `gpt` | Agent in `GPT_WORKSPACE` (default `~/projects`) |
-| `gpt chat` | Chat TUI only |
-| `gpt sync` | Refresh session from CDP |
-| `gpt doctor` | Health check (`GPT_DOCTOR_STRICT=1` for CDP/Herdr/creds) |
-| `gpt restart` | Herdr panel recovery |
-
-`GPT_AUTO_SYNC=1` (default): background CDP sync when the token bundle is stale.
-
-Optional: `GPT_ZERO_CONV_ID` when using `GPT_THREAD=zero`.
+Requires a logged-in **chatgpt.com** tab in Chrome with remote debugging on `127.0.0.1:9222`.
 
 ## Development
 
 ```bash
-make test
-make doctor
+make rust-install
+make test          # Python regression tests for legacy payload
+cargo test -p gpt-core
 ```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). gpty upstream is MIT (jerlendds).
+MIT — see [LICENSE](LICENSE).

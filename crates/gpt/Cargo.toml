@@ -1,0 +1,20 @@
+[package]
+name = "gpt-cli"
+version = "0.6.0"
+# keep in sync with /VERSION
+edition.workspace = true
+description = "ChatGPT in the terminal — native Rust client"
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "gpt"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+gpt-core = { path = "../gpt-core" }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls", "json"] }
+serde = { version = "1", features = ["derive"] }

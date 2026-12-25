@@ -1,0 +1,16 @@
+[package]
+name = "gpt-pow"
+version = "0.1.0"
+description = "ChatGPT web proof-of-work (ported from gpty, pure Rust)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+base64 = "0.22.1"
+ryu-js = "1.0.3"
+serde_json = { version = "1.0", features = ["raw_value"] }

@@ -36,7 +36,7 @@ jobs:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust/gpt
+          workspaces: .
       - name: cross deps (linux aarch64)
         if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: |
@@ -44,8 +44,7 @@ jobs:
           sudo apt-get install -y gcc-aarch64-linux-gnu
           echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> "$GITHUB_ENV"
       - name: cargo build
-        working-directory: rust/gpt
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --release -p gpt-cli --target ${{ matrix.target }}
       - name: package
         env:
           VER: ${{ github.ref_name }}
@@ -54,7 +53,7 @@ jobs:
           VER="${VER#v}"
           STAGE="dist/gpt-cli-${VER}-${{ matrix.name }}"
           mkdir -p "$STAGE/bin" "$STAGE/share/gpt-cli"
-          cp "rust/gpt/target/${{ matrix.target }}/release/gpt" "$STAGE/bin/gpt"
+          cp "target/${{ matrix.target }}/release/gpt" "$STAGE/bin/gpt"
           chmod +x "$STAGE/bin/gpt"
           rsync -a \
             --exclude '.git' --exclude 'rust' --exclude 'tests' --exclude 'dist' \

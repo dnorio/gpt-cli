@@ -1,20 +1,18 @@
 # gpt-cli
 
-- **gpty** = https://github.com/dnorio/gpty (jerlendds fork), ChatGPT web engine.
-- **gpt-cli** = this repo: `bin/gpt`, patches, Herdr, CDP sync, tests.
+**Rust-first** ChatGPT terminal client. Workspace root `Cargo.toml` → `crates/gpt`, `gpt-core`, `gpt-pow`.
 
-`./install.sh` → `~/.config/gpt-cli` + `~/bin/gpt`.
+`cargo build --release -p gpt-cli` → `target/release/gpt` · `./install.sh` copies payload to `~/.config/gpt-cli`.
 
 ## Before changes
 
 ```bash
+cargo build -p gpt-cli
 make test
 ```
 
-Required: `test_regression_shell.py`, `test_repo_security.py`, `test_harness_argv.py`, `test_gpty_patches.py` (when gpty is installed).
+Prefer new features in **Rust** (`crates/gpt-core`). Python is legacy only.
 
 ## Secrets
 
-Never commit: `creds.json`, `tokens.json`, `.env`, chatreq/proof bundles. Only `~/.chatgpt/`.
-
-Integration: `gpt_integrations.py` (CDP + Herdr). Do not duplicate logic in the doctor.
+Never commit: `creds.json`, `tokens.json`, `.env`, bundles. Only `~/.chatgpt/`.

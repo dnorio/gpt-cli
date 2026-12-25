@@ -1,6 +1,6 @@
 .PHONY: test lint install doctor
 
-RUST_DIR := rust/gpt
+RUST_DIR := crates/gpt
 
 .PHONY: test rust rust-install
 

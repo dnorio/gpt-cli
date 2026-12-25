@@ -23,11 +23,11 @@ rsync -a --delete \
 
 # User env.sh is not removed (rsync --delete keeps existing env.sh)
 
-if [[ -x "$ROOT/rust/gpt/target/release/gpt" ]]; then
-  install -m 755 "$ROOT/rust/gpt/target/release/gpt" "$BIN/gpt"
-elif command -v cargo >/dev/null 2>&1 && [[ -f "$ROOT/rust/gpt/Cargo.toml" ]]; then
-  (cd "$ROOT/rust/gpt" && cargo build --release)
-  install -m 755 "$ROOT/rust/gpt/target/release/gpt" "$BIN/gpt"
+if [[ -x "$ROOT/target/release/gpt" ]]; then
+  install -m 755 "$ROOT/target/release/gpt" "$BIN/gpt"
+elif command -v cargo >/dev/null 2>&1 && [[ -f "$ROOT/Cargo.toml" ]]; then
+  (cd "$ROOT" && cargo build --release -p gpt-cli)
+  install -m 755 "$ROOT/target/release/gpt" "$BIN/gpt"
 else
   install -m 755 "$ROOT/bin/gpt" "$BIN/gpt"
 fi

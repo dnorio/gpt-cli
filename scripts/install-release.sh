@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs prebuilt gpt-cli + optional gpty (upstream wheels).
+# Installs prebuilt gpt-cli (Rust binary + support files).
 #
 #   curl -fsSL https://github.com/dnorio/gpt-cli/releases/latest/download/install-release.sh | bash
 #
@@ -8,7 +8,6 @@
 #   GPT_VERSION tag vX.Y.Z or latest
 set -euo pipefail
 
-GPTY_REPO="${GPTY_REPO:-jerlendds/gpty}"
 GPT_VERSION="${GPT_VERSION:-latest}"
 CFG="${HOME}/.config/gpt-cli"
 BIN="${HOME}/bin"
@@ -63,16 +62,8 @@ main() {
   fi
   rm -rf "$root" "$tgz"
 
-  if ! command -v uv >/dev/null 2>&1; then
-    echo "==> uv not installed — install gpty manually: https://github.com/${GPTY_REPO}"
-    echo "    payload at $CFG"
-    return 0
-  fi
-  echo "==> gpty via uv (${GPTY_REPO} releases)"
-  curl -fsSL "https://github.com/${GPTY_REPO}/releases/latest/download/install.sh" \
-    | bash -s -- -y || echo "warning: gpty install failed — run it manually"
-
   echo "done: $BIN/gpt · $CFG"
+  echo "    Run: gpt sync (Chrome CDP) then gpt or gpt chat"
 }
 
 main "$@"
