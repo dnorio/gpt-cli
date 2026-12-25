@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Instala gpt-cli pré-compilado + instrui gpty (wheels upstream).
+# Installs prebuilt gpt-cli + optional gpty (upstream wheels).
 #
 #   curl -fsSL https://github.com/dnorio/gpt-cli/releases/latest/download/install-release.sh | bash
 #
 # Env:
-#   GPTY_REPO   default jerlendds/gpty — releases com wheels
-#   GPT_VERSION tag vX.Y.Z ou latest
+#   GPTY_REPO   default jerlendds/gpty — release wheels
+#   GPT_VERSION tag vX.Y.Z or latest
 set -euo pipefail
 
 GPTY_REPO="${GPTY_REPO:-jerlendds/gpty}"
@@ -24,7 +24,7 @@ arch() {
     Linux:aarch64|Linux:arm64) echo linux-aarch64 ;;
     Darwin:x86_64) echo macos-x86_64 ;;
     Darwin:arm64) echo macos-arm64 ;;
-    *) die "plataforma não suportada: $u $m" ;;
+    *) die "unsupported platform: $u $m" ;;
   esac
 }
 
@@ -35,7 +35,7 @@ latest_tag() {
 
 main() {
   need=(curl tar python3)
-  for c in "${need[@]}"; do command -v "$c" >/dev/null || die "falta $c"; done
+  for c in "${need[@]}"; do command -v "$c" >/dev/null || die "missing $c"; done
 
   local plat ver url tgz root
   plat="$(arch)"
@@ -45,11 +45,11 @@ main() {
     ver="${GPT_VERSION#v}"
     ver="v${ver#v}"
   fi
-  [ -n "$ver" ] || die "não achei release gpt-cli"
+  [ -n "$ver" ] || die "no gpt-cli release found"
   url="https://github.com/dnorio/gpt-cli/releases/download/${ver}/gpt-cli-${ver#v}-${plat}.tar.gz"
   tgz="$(mktemp -t gpt-cli.XXXXXX.tar.gz)"
   echo "==> gpt-cli ${ver} (${plat})"
-  curl -fsSL "$url" -o "$tgz" || die "download falhou: $url"
+  curl -fsSL "$url" -o "$tgz" || die "download failed: $url"
   root="$(mktemp -d)"
   tar -xzf "$tgz" -C "$root"
   mkdir -p "$CFG" "$BIN"
@@ -64,15 +64,15 @@ main() {
   rm -rf "$root" "$tgz"
 
   if ! command -v uv >/dev/null 2>&1; then
-    echo "==> uv não instalado — instale gpty manualmente: https://github.com/${GPTY_REPO}"
-    echo "    payload em $CFG"
+    echo "==> uv not installed — install gpty manually: https://github.com/${GPTY_REPO}"
+    echo "    payload at $CFG"
     return 0
   fi
-  echo "==> gpty via uv (repo ${GPTY_REPO} releases)"
+  echo "==> gpty via uv (${GPTY_REPO} releases)"
   curl -fsSL "https://github.com/${GPTY_REPO}/releases/latest/download/install.sh" \
-    | bash -s -- -y || echo "aviso: install gpty falhou — rode manualmente"
+    | bash -s -- -y || echo "warning: gpty install failed — run it manually"
 
-  echo "pronto: $BIN/gpt · $CFG"
+  echo "done: $BIN/gpt · $CFG"
 }
 
 main "$@"

@@ -30,4 +30,4 @@ def test_credentials_issues_missing(tmp_path, monkeypatch):
     missing = tmp_path / "nope.json"
     monkeypatch.setenv("CHATGPT_CREDENTIALS", str(missing))
     issues = credentials_issues()
-    assert issues and "sem credenciais" in issues[0]
+    assert issues and "no credentials" in issues[0]

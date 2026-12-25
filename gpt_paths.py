@@ -1,4 +1,4 @@
-"""Paths canônicos — credenciais só no disco do usuário, nunca no repo."""
+"""Canonical paths — credentials on user disk only, never in the repo."""
 from __future__ import annotations
 
 import os
@@ -8,7 +8,7 @@ _PKG_ROOT = Path(__file__).resolve().parent
 
 
 def package_root() -> Path:
-    """Raiz do código instalado (repo ou ~/.config/gpt-cli)."""
+    """Installed code root (repo checkout or ~/.config/gpt-cli)."""
     raw = os.environ.get("GPT_CLI_CFG", "").strip()
     if raw:
         return Path(raw).expanduser().resolve()

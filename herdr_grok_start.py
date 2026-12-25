@@ -66,7 +66,7 @@ def _workspace_root_pane(ws: str = "w1") -> str | None:
 
 
 def _grok_workspace_anchor() -> str | None:
-    """Prefer painel grok existente ou raiz do workspace Grok/projects (sem split embaixo do ChatGPT)."""
+    """Prefer existing grok pane or Grok/projects workspace root (no split under ChatGPT)."""
     existing = _grok_in_list()
     if existing:
         return existing

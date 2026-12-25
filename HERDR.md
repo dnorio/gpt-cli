@@ -1,43 +1,43 @@
 # Herdr + ChatGPT + Grok
 
-## Garantir tudo (use isso)
+## Bootstrap (recommended)
 
 ```bash
 gpt herdr
-# ou
+# or
 gpt-herdr
 ```
 
-Faz: plugin link · split ChatGPT (w1) · `herdr agent start` Grok · sync · watchdog · checa `herdr agent list`.
+Does: plugin link · ChatGPT split (w1) · `herdr agent start` Grok · sync · watchdog · checks `herdr agent list`.
 
-Esperado:
+Expected:
 
-| Agente   | Painel típico |
-|----------|----------------|
-| chatgpt  | workspace **ChatGPT** (tela cheia — split estreito deixa gpty feio) |
-| grok     | workspace Grok |
-| codex    | workspace do repo (UI rica — outro produto) |
+| Agent   | Typical pane |
+|---------|----------------|
+| chatgpt | **ChatGPT** workspace (full width — narrow splits break gpty layout) |
+| grok    | Grok workspace |
+| codex   | repo workspace (rich UI — different product) |
 
-## Dia a dia
+## Daily use
 
 ```bash
-gpt              # default (agente no ~/projects)
-gpt chat         # TUI conversa só (sem loop)
+gpt              # default (agent in ~/projects)
+gpt chat         # chat TUI only (no agent loop)
 herdr agent list # chatgpt + grok + codex…
-python3 ~/.config/gpt-cli/herdr_layout.py   # separa ChatGPT largo
+python3 ~/.config/gpt-cli/herdr_layout.py   # widen ChatGPT pane
 ```
 
-Mesmas threads da conta Plus no site. Código pesado: painel Grok/Codex no Herdr.
+Same threads as your Plus account on the site. Heavy coding: Grok/Codex panes in Herdr.
 
-Plugin: action **Sincronizar agentes Herdr** · atalho `prefix+g` (open ChatGPT)
+Plugin: **Sync Herdr agents** action · shortcut `prefix+g` (open ChatGPT)
 
 ## Grok Build (Composer)
 
-Hooks em `~/.grok/hooks/herdr.json` (SessionStart/Stop) + bridge. Sidebar **grok** = TUI no painel Herdr (`herdr agent start`).
+Hooks in `~/.grok/hooks/herdr.json` (SessionStart/Stop) + bridge. Sidebar **grok** = TUI in the Herdr pane (`herdr agent start`).
 
 Manual sync:
 
 ```bash
 python3 ~/.config/gpt-cli/herdr_ipc.py sync-all idle
-python3 ~/.config/gpt-cli/herdr_grok_start.py   # só se grok sumiu da lista
+python3 ~/.config/gpt-cli/herdr_grok_start.py   # only if grok vanished from the list
 ```

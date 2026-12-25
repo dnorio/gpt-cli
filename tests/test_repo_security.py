@@ -1,4 +1,4 @@
-"""Nenhum secret no repositório."""
+"""No secrets in the repository."""
 from __future__ import annotations
 
 import re
@@ -48,4 +48,4 @@ def test_no_sensitive_patterns_in_tracked_text() -> None:
         except OSError:
             continue
         for pat in SENSITIVE_SNIPPETS:
-            assert not pat.search(text), f"padrão sensível em {path.relative_to(ROOT)}"
+            assert not pat.search(text), f"sensitive pattern in {path.relative_to(ROOT)}"

@@ -1,4 +1,4 @@
-"""Integração CDP (Chrome) + Herdr — health, sync suave, sem secrets no repo."""
+"""CDP (Chrome) + Herdr integration — health, background sync, no secrets in repo."""
 from __future__ import annotations
 
 import json
@@ -45,7 +45,7 @@ def probe_cdp(*, timeout: float = 2.5) -> CdpProbe:
 
 def probe_herdr() -> HerdrProbe:
     if not _which("herdr"):
-        return HerdrProbe(False, False, None, "herdr não no PATH")
+        return HerdrProbe(False, False, None, "herdr not on PATH")
     try:
         st = subprocess.run(
             ["herdr", "status", "client"],
@@ -86,17 +86,17 @@ def _which(cmd: str) -> bool:
 
 
 def credentials_issues() -> list[str]:
-    """Checa credenciais locais (~/.chatgpt), não o repositório."""
+    """Check local credentials (~/.chatgpt), not the repository."""
     issues: list[str] = []
     p = credentials_path()
     if not p.is_file():
-        issues.append(f"sem credenciais em {p} (gpt sync)")
+        issues.append(f"no credentials at {p} (gpt sync)")
         return issues
     try:
         if p.stat().st_mode & 0o077:
-            issues.append(f"{p} permissão aberta (chmod 600)")
+            issues.append(f"{p} permissions too open (chmod 600)")
     except OSError:
-        issues.append(f"não leu {p}")
+        issues.append(f"cannot read {p}")
         return issues
 
     import sys
@@ -106,24 +106,24 @@ def credentials_issues() -> list[str]:
 
     data = load_creds(p)
     if not data or not data.get("auth"):
-        issues.append("creds sem auth — gpt sync")
+        issues.append("creds missing auth — gpt sync")
     elif not bundle_fresh(data):
         if bundle_complete(data):
-            issues.append("bundle sentinel velho — sync automático ou gpt sync")
+            issues.append("stale bundle sentinel — auto sync or gpt sync")
         else:
-            issues.append("bundle incompleto — manda msg no ChatGPT + gpt sync")
+            issues.append("incomplete bundle — send a message in ChatGPT + gpt sync")
     return issues
 
 
 def sync_creds_if_stale(*, _wait: bool = False) -> int:
-    """Roda gpt-sync-cdp quando bundle/auth fraco e CDP responde."""
+    """Run gpt-sync-cdp when bundle/auth is weak and CDP is up."""
     if os.environ.get("GPT_AUTO_SYNC", "1").strip() in ("0", "false", "no"):
         return 0
     issues = credentials_issues()
     if not issues:
         return 0
     stale = any(
-        "velho" in x or "incompleto" in x or "sem credenciais" in x or "sem auth" in x
+        "stale" in x or "incomplete" in x or "no credentials" in x or "missing auth" in x
         for x in issues
     )
     if not stale:

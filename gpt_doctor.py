@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: gpty upstream + patches gpt-cli + creds locais + CDP + Herdr."""
+"""Smoke: gpty upstream + gpt-cli patches + local creds + CDP + Herdr."""
 from __future__ import annotations
 
 import os
@@ -30,7 +30,7 @@ def _gpty_installed() -> list[str]:
     )
     if probe.returncode != 0:
         return [
-            "pacote gpty não importa — instale: uv tool install gpty (ou GPT_PYTHON)"
+            "gpty package not importable — install: uv tool install gpty (or set GPT_PYTHON)"
         ]
     return []
 
@@ -47,12 +47,12 @@ def _css_ok() -> list[str]:
         tail = (probe.stderr or probe.stdout or "").strip().splitlines()[-3:]
         return [f"gpty CSS: {' | '.join(tail)}"]
     if "#composer TextArea" in (probe.stdout or ""):
-        errs.append("CSS: seletor #composer TextArea ainda presente")
+        errs.append("CSS: selector #composer TextArea still present")
     out = (probe.stdout or "").strip()
     if out.startswith("OK"):
         parts = out.split(maxsplit=2)
         if len(parts) >= 2 and parts[1] not in ("[]", ""):
-            errs.append(f"CSS vars inválidas: {parts[1]}")
+            errs.append(f"CSS: invalid vars {parts[1]}")
     return errs
 
 
@@ -60,10 +60,10 @@ def _harness_ok() -> list[str]:
     errs: list[str] = []
     system = CFG / "harness" / "SYSTEM.md"
     if not system.is_file():
-        errs.append("sem harness/SYSTEM.md")
+        errs.append("missing harness/SYSTEM.md")
     body = system.read_text(encoding="utf-8", errors="replace")
     if "OUTPUT PROTOCOL" not in body or "# Workspace" not in body:
-        errs.append("harness/SYSTEM.md incompleto")
+        errs.append("harness/SYSTEM.md incomplete")
     probe = subprocess.run(
         [_gpty_python(), str(CFG / "scripts" / "doctor_probe_harness.py")],
         capture_output=True,
@@ -77,7 +77,7 @@ def _harness_ok() -> list[str]:
 
 
 def _repo_not_versioned_creds() -> list[str]:
-    """Garante que este checkout não carrega secrets."""
+    """Ensure this checkout does not ship secrets."""
     bad_names = {
         "creds.json",
         "tokens.json",
@@ -86,7 +86,7 @@ def _repo_not_versioned_creds() -> list[str]:
     }
     found = [p.name for p in CFG.rglob("*") if p.name in bad_names and p.is_file()]
     if found:
-        return [f"arquivos sensíveis no tree: {', '.join(sorted(set(found)))}"]
+        return [f"sensitive files in tree: {', '.join(sorted(set(found)))}"]
     return []
 
 
@@ -119,17 +119,17 @@ def main() -> int:
     if not herdr.ok:
         soft.append(f"Herdr: {herdr.detail}")
     elif not herdr.chatgpt_agent_listed:
-        soft.append("Herdr sem agente chatgpt — gpt layout / gpt restart")
+        soft.append("Herdr: chatgpt agent missing — gpt layout / gpt restart")
     elif not herdr.chatgpt_pane:
-        soft.append("Herdr sem painel ChatGPT — plugin dnorio.chatgpt-web")
+        soft.append("Herdr: no ChatGPT pane — plugin dnorio.chatgpt-web")
 
     issues = hard + (soft if strict else [])
     if issues:
-        print("gpt doctor: FALHA")
+        print("gpt doctor: FAILED")
         for line in hard:
             print(f"  - {line}")
         if soft and not strict:
-            print("  avisos (GPT_DOCTOR_STRICT=1 para falhar):")
+            print("  warnings (set GPT_DOCTOR_STRICT=1 to fail):")
             for line in soft:
                 print(f"    · {line}")
         elif soft:
@@ -149,7 +149,7 @@ def main() -> int:
     elif soft:
         print(f"  Herdr: {herdr.detail}")
     if soft and not strict:
-        print("  avisos:")
+        print("  warnings:")
         for line in soft:
             print(f"    · {line}")
     print("  gpt · gpt chat · gpt restart · gpt sync")

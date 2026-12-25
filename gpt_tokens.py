@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Política de bundle sentinel: --tokens só se fresco (one-shot no gpty)."""
+"""Sentinel bundle policy: --tokens only when fresh (one-shot in gpty)."""
 from __future__ import annotations
 
 import json
@@ -16,7 +16,7 @@ def sidecar_path(creds_path: Path | str) -> Path:
 
 
 def write_sidecar(creds_path: Path | str) -> Path | None:
-    """Bundle one-shot num arquivo só de sentinel (não reusar creds.json inteiro)."""
+    """One-shot bundle in a sentinel sidecar only (do not reuse full creds.json)."""
     data = load_creds(creds_path)
     if not bundle_complete(data):
         return None

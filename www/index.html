@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gpt-cli — login ChatGPT</title>
+<title>gpt-cli — ChatGPT login</title>
 <style>
   :root { color-scheme: dark; }
   body { font: 16px/1.55 system-ui, sans-serif; max-width: 46rem; margin: 1.5rem auto; padding: 0 1.25rem; color: #e6e1cf; background: #0b0e14; }
@@ -19,40 +19,40 @@
 </style>
 </head>
 <body>
-<h1>Login ChatGPT → terminal (gpty)</h1>
+<h1>ChatGPT login → terminal (gpty)</h1>
 
 <div class="bad">
-  <strong>Bookmarklet / favorito quebrou?</strong> O ChatGPT bloqueia script (CSP). 
-  <strong>Ignore o favorito.</strong> Use o método verde abaixo — só DevTools, zero script no site.
+  <strong>Bookmarklet broken?</strong> ChatGPT blocks scripts (CSP).
+  <strong>Skip the bookmark.</strong> Use the green method below — DevTools only, no on-site script.
 </div>
 
 <div class="ok-box">
-  <h2 style="margin:0 0 .6rem;color:#7fd962">Método certo (2 min)</h2>
+  <h2 style="margin:0 0 .6rem;color:#7fd962">Recommended (about 2 minutes)</h2>
   <ol>
-    <li>Abra <a href="https://chatgpt.com/" target="_blank" rel="noopener" style="color:#59c2ff;font-weight:700">chatgpt.com</a> logado.</li>
-    <li><strong>F12</strong> → aba <strong>Rede</strong> (Network). Deixe gravando.</li>
-    <li>Na caixa do ChatGPT, envie <code>oi</code> (mensagem normal).</li>
-    <li>Na lista, ache <code>conversation</code> (POST, status 200 ou pendente).</li>
-    <li><strong>Botão direito</strong> → <strong>Copiar</strong> → <strong>Copiar como cURL (bash)</strong> — não PowerShell.</li>
-    <li>O cURL precisa ter <code>-H 'authorization: Bearer …'</code> e <code>-b '…cookies…'</code> (Chrome põe cookie em <code>-b</code>, não em <code>-H cookie</code>).</li>
-    <li>Cole o cURL na caixa abaixo → <strong>Salvar no WSL</strong>.</li>
-    <li>Terminal WSL: <code>gpt-list</code></li>
+    <li>Open <a href="https://chatgpt.com/" target="_blank" rel="noopener" style="color:#59c2ff;font-weight:700">chatgpt.com</a> while logged in.</li>
+    <li><strong>F12</strong> → <strong>Network</strong> tab. Leave recording on.</li>
+    <li>In ChatGPT, send <code>hi</code> (normal message).</li>
+    <li>Find <code>conversation</code> (POST, status 200 or pending).</li>
+    <li><strong>Right-click</strong> → <strong>Copy</strong> → <strong>Copy as cURL (bash)</strong> — not PowerShell.</li>
+    <li>cURL must include <code>-H 'authorization: Bearer …'</code> and <code>-b '…cookies…'</code> (Chrome puts cookies in <code>-b</code>, not <code>-H cookie</code>).</li>
+    <li>Paste cURL below → <strong>Save</strong>.</li>
+    <li>Terminal: <code>gpt-list</code></li>
   </ol>
 </div>
 
-<textarea id="curl" placeholder="Cole aqui o 'Copiar como cURL' do pedido conversation…"></textarea>
+<textarea id="curl" placeholder="Paste 'Copy as cURL' from the conversation request…"></textarea>
 <p>
-  <button type="button" class="primary" id="save-curl">Salvar no WSL</button>
+  <button type="button" class="primary" id="save-curl">Save credentials</button>
   <span id="status"></span>
 </p>
 
-<h2>Ou: JSON do bookmarklet (se ainda tiver)</h2>
-<textarea id="json" style="min-height:100px" placeholder="JSON opcional…"></textarea>
-<p><button type="button" id="save-json" style="padding:.5rem 1rem;border-radius:6px;cursor:pointer">Salvar JSON</button></p>
+<h2>Or: bookmarklet JSON (if you still have it)</h2>
+<textarea id="json" style="min-height:100px" placeholder="Optional JSON…"></textarea>
+<p><button type="button" id="save-json" style="padding:.5rem 1rem;border-radius:6px;cursor:pointer">Save JSON</button></p>
 
 <details>
-  <summary>Favorito gpty (pode falhar por CSP — não use se deu erro de script)</summary>
-  <p>Arraste para favoritos (não clique aqui): <a id="gpty-bm" href="{{BOOKMARKLET_HREF}}" draggable="true" style="display:inline-block;padding:.5rem 1rem;background:#ffb454;color:#000;border-radius:6px;font-weight:700;text-decoration:none">gpty tokens</a></p>
+  <summary>gpty bookmark (CSP may block — skip if scripts fail)</summary>
+  <p>Drag to bookmarks (do not click here): <a id="gpty-bm" href="{{BOOKMARKLET_HREF}}" draggable="true" style="display:inline-block;padding:.5rem 1rem;background:#ffb454;color:#000;border-radius:6px;font-weight:700;text-decoration:none">gpty tokens</a></p>
 </details>
 
 <script>
@@ -60,7 +60,7 @@
   const token = new URLSearchParams(location.search).get('token') || '{{AUTH_TOKEN}}';
   const status = document.getElementById('status');
 
-  document.getElementById('gpty-bm')?.addEventListener('click', e => { e.preventDefault(); alert('Só arrastar. Preferir cURL acima.'); });
+  document.getElementById('gpty-bm')?.addEventListener('click', e => { e.preventDefault(); alert('Drag only. Prefer cURL above.'); });
 
   async function save(payload) {
     status.textContent = '';
@@ -72,13 +72,13 @@
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.statusText);
-    status.textContent = 'Pronto. WSL: gpt-list';
+    status.textContent = 'Saved. Run gpt-list in your terminal.';
     status.className = 'ok';
   }
 
   document.getElementById('save-curl').onclick = async () => {
     const curl = document.getElementById('curl').value.trim();
-    if (!curl) { status.textContent = 'Cole o cURL'; status.className = 'err'; return; }
+    if (!curl) { status.textContent = 'Paste the cURL'; status.className = 'err'; return; }
     try { await save({ curl }); } catch (e) { status.textContent = e.message; status.className = 'err'; }
   };
 

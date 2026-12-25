@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bootstrap automático: Herdr plugin + sync CDP + painel ChatGPT."""
+"""Automatic bootstrap: Herdr plugin + CDP sync + ChatGPT pane."""
 from __future__ import annotations
 
 import argparse
@@ -135,7 +135,7 @@ def _existing_chatgpt_pane(workspace_id: str | None) -> str | None:
 
 
 def _close_orphan_chatgpt_workspace(*, grok_ws: str | None, quiet: bool) -> None:
-    """Fecha workspace extra só com ChatGPT (ex.: w3 órfão)."""
+    """Close extra workspace with only ChatGPT (e.g. orphan w3)."""
     data = _herdr_json(["herdr", "workspace", "list"])
     if not data:
         return
@@ -157,7 +157,7 @@ def _close_orphan_chatgpt_workspace(*, grok_ws: str | None, quiet: bool) -> None
 
 
 def open_herdr_pane(quiet: bool, *, force: bool = False) -> None:
-    """ChatGPT em workspace próprio (não split no meio do Grok)."""
+    """ChatGPT in its own workspace (not split under Grok)."""
     if not _herdr_ok():
         return
     layout = CFG / "herdr_layout.py"
@@ -165,7 +165,7 @@ def open_herdr_pane(quiet: bool, *, force: bool = False) -> None:
         _run([sys.executable, str(layout)], quiet=quiet)
         return
 
-    # fallback legado
+    # legacy fallback
     _run(
         [
             "herdr",
@@ -218,7 +218,7 @@ def main() -> int:
     parser.add_argument(
         "--open-pane",
         action="store_true",
-        help="Só abre/foca painel ChatGPT no Herdr (split ao lado do agent)",
+        help="Only open/focus ChatGPT pane in Herdr (split beside agent)",
     )
     args = parser.parse_args()
 

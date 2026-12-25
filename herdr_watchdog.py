@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mantém ChatGPT no herdr agent list (sync periódico)."""
+"""Keep ChatGPT on the herdr agent list (periodic sync)."""
 from __future__ import annotations
 
 import os

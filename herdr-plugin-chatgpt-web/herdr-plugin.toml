@@ -11,7 +11,7 @@ platforms = ["linux", "macos", "windows"]
 
 [[actions]]
 id = "sync"
-title = "Sync sessão (Chrome CDP :9222)"
+title = "Sync session (Chrome CDP :9222)"
 contexts = ["workspace", "global"]
 command = ["bash", "scripts/sync.sh"]
 
@@ -23,19 +23,19 @@ command = ["bash", "scripts/sync-sniff.sh"]
 
 [[actions]]
 id = "open"
-title = "Abrir ChatGPT harness"
+title = "Open ChatGPT harness"
 contexts = ["workspace", "global"]
 command = ["bash", "scripts/open-app.sh"]
 
 [[actions]]
 id = "open-chat"
-title = "Abrir ChatGPT chat (sem harness)"
+title = "Open ChatGPT chat (no harness)"
 contexts = ["workspace", "global"]
 command = ["bash", "scripts/open-chat.sh"]
 
 [[actions]]
 id = "sync-agents"
-title = "Sincronizar agentes Herdr (ChatGPT + Grok Build)"
+title = "Sync Herdr agents (ChatGPT + Grok Build)"
 contexts = ["workspace", "global"]
 command = ["bash", "scripts/sync-agents.sh"]
 

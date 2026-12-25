@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ChatGPT web — TUI gpty (Textual). `gpt chat` e painel Herdr."""
+"""ChatGPT web — gpty TUI (Textual). `gpt chat` and Herdr pane."""
 from __future__ import annotations
 
 import os
@@ -25,7 +25,7 @@ from gpt_launch import (  # noqa: E402
 
 def main() -> int:
     if not sys.stdin.isatty() or not sys.stdout.isatty():
-        print("gpt precisa de TTY. Use: gpt-go 'msg' ou GPT_PLAIN=1 gpt", file=sys.stderr)
+        print("gpt requires a TTY. Use: gpt-go 'msg' or GPT_PLAIN=1 gpt", file=sys.stderr)
         return 2
 
     prelaunch(herdr_hints=True)

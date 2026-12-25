@@ -21,7 +21,7 @@ rsync -a --delete \
   --exclude '.gitignore' \
   "$ROOT/" "$CFG/"
 
-# env.sh local do usuário não é apagado (--delete não inclui env.sh se veio do example)
+# User env.sh is not removed (rsync --delete keeps existing env.sh)
 
 if [[ -x "$ROOT/rust/gpt/target/release/gpt" ]]; then
   install -m 755 "$ROOT/rust/gpt/target/release/gpt" "$BIN/gpt"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sincroniza ~/.chatgpt/creds.json a partir do Chrome com CDP (:9222)."""
+"""Sync ~/.chatgpt/creds.json from Chrome via CDP (:9222)."""
 from __future__ import annotations
 
 import argparse
@@ -248,7 +248,7 @@ def _cdp_press_enter(session: CdpSession) -> None:
 
 
 def _auto_send_probe(session: CdpSession, *, wait_s: float = 50.0) -> bool:
-    """Envia '.' num chat novo via CDP; captura bundle no POST f/conversation."""
+    """Send '.' in a new chat via CDP; capture bundle on POST f/conversation."""
     session.call("Page.enable")
     session.call("Runtime.enable")
     try:
@@ -330,7 +330,7 @@ def capture_from_chrome(
     target = _pick_chatgpt_target(targets)
     ws_url = target.get("webSocketDebuggerUrl")
     if not ws_url:
-        raise SystemExit("Aba ChatGPT sem webSocketDebuggerUrl")
+        raise SystemExit("ChatGPT tab missing webSocketDebuggerUrl")
 
     session = CdpSession(ws_url)
     try:
@@ -385,13 +385,13 @@ def capture_from_chrome(
 
         if not best_headers:
             raise SystemExit(
-                "Não achei authorization+cookie no tráfego. "
-                "Recarrega chatgpt.com manualmente ou roda: gpt-sync --reload"
+                "No authorization+cookie in traffic. "
+                "Reload chatgpt.com manually or run: gpt-sync --reload"
             )
 
         creds = headers_to_creds(best_headers)
 
-        # Sentinel do POST de envio (bundle fresco, não consumido pelo reload da página)
+        # Sentinel from send POST (fresh bundle, not consumed by page reload)
         for rid, meta in session.pending.items():
             url = meta.get("url") or ""
             req = (meta.get("sent") or {}).get("request") or {}
@@ -470,18 +470,18 @@ def main() -> int:
     parser.add_argument(
         "--no-reload",
         action="store_true",
-        help="Não recarrega a aba",
+        help="Do not reload the tab",
     )
     parser.add_argument(
         "--sniff-send",
         action="store_true",
-        help="Espera você enviar UMA msg no ChatGPT (bundle fresco p/ gpt-go)",
+        help="Wait until you send ONE message in ChatGPT (fresh bundle for gpt-go)",
     )
     parser.add_argument(
         "--wait",
         type=float,
         default=None,
-        help="Segundos escutando rede (default 25 ou 60 com --sniff-send)",
+        help="Seconds listening on network (default 25 or 60 with --sniff-send)",
     )
     parser.add_argument(
         "--credentials",
@@ -491,7 +491,7 @@ def main() -> int:
     parser.add_argument(
         "--auto",
         action="store_true",
-        help="Auth + bundle automático (CDP; pode enviar '.' num chat novo)",
+        help="Auth + automatic bundle (CDP; may send '.' in a new chat)",
     )
     args = parser.parse_args()
     if args.auto:

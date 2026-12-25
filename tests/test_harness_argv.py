@@ -1,4 +1,4 @@
-"""Regressão: --model antes do subcomando harness (gpty argparse)."""
+"""Regression: --model before harness subcommand (gpty argparse)."""
 from __future__ import annotations
 
 from pathlib import Path

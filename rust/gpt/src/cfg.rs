@@ -37,6 +37,6 @@ pub fn script_path(root: &Path, name: &str) -> Result<PathBuf> {
     if p.is_file() {
         Ok(p)
     } else {
-        anyhow::bail!("não achei {} em {}", name, root.display())
+        anyhow::bail!("{} not found under {}", name, root.display())
     }
 }

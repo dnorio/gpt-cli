@@ -1,4 +1,4 @@
-"""Regressão: patches gpty ( @work no _send, harness can_resume )."""
+"""Regression: gpty patches (@work on _send, harness can_resume)."""
 from __future__ import annotations
 
 import importlib
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.skipif(
     importlib.util.find_spec("gpty") is None,
-    reason="gpty não instalado",
+    reason="gpty not installed",
 )
 
 
@@ -32,7 +32,7 @@ def test_chat_send_has_textual_work_wrapper():
     from gpty.chat_tui import ChatApp
 
     f = ChatApp._send
-    assert not __import__("inspect").iscoroutinefunction(f), "precisa @work, não coroutine crua"
+    assert not __import__("inspect").iscoroutinefunction(f), "must use @work, not a raw coroutine"
 
 
 def test_harness_history_can_resume():

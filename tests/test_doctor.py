@@ -19,7 +19,7 @@ def test_doctor_soft_ignores_cdp_creds(monkeypatch, capsys):
     monkeypatch.setattr(
         doctor,
         "credentials_issues",
-        lambda: ["sem credenciais em ~/.chatgpt/creds.json"],
+        lambda: ["no credentials at ~/.chatgpt/creds.json"],
     )
     monkeypatch.setattr(
         doctor,
@@ -29,13 +29,13 @@ def test_doctor_soft_ignores_cdp_creds(monkeypatch, capsys):
     monkeypatch.setattr(
         doctor,
         "probe_herdr",
-        lambda: HerdrProbe(False, False, None, "herdr não no PATH"),
+        lambda: HerdrProbe(False, False, None, "herdr not on PATH"),
     )
 
     assert doctor.main() == 0
     out = capsys.readouterr().out
     assert "OK" in out
-    assert "avisos" in out
+    assert "warnings" in out
 
 
 def test_doctor_strict_fails_on_cdp(monkeypatch, capsys):

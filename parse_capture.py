@@ -56,7 +56,7 @@ def _read_bare_token(s: str, i: int) -> tuple[str, int]:
 
 
 def _parse_curl_flags(text: str) -> dict[str, str]:
-    """Extrai -H / -b do cURL (Chrome usa -b pro Cookie, não -H cookie)."""
+    """Parse -H / -b from cURL (Chrome uses -b for Cookie, not -H cookie)."""
     headers: dict[str, str] = {}
     cookie_b: str | None = None
     text = _normalize_curl(text)
@@ -136,12 +136,12 @@ def _missing_hint(headers: dict[str, str]) -> str:
         missing.append("authorization")
     if not headers.get("cookie"):
         missing.append("cookie (-b no cURL)")
-    base = f"Faltam: {', '.join(missing)}."
+    base = f"Missing: {', '.join(missing)}."
     if keys:
-        base += f" Headers que o parser viu: {preview}."
+        base += f" Headers seen by parser: {preview}."
     base += (
-        " No Chrome: POST conversation → botão direito → Copiar → "
-        "Copiar como cURL (bash). Precisa linha -H authorization e -b ou -H cookie."
+        " In Chrome: POST conversation → right-click → Copy → "
+        "Copy as cURL (bash). Requires -H authorization and -b or -H cookie."
     )
     return base
 
@@ -177,7 +177,7 @@ def headers_to_creds(headers: dict[str, str]) -> dict:
 def import_capture(text: str) -> dict:
     text = text.strip()
     if not text:
-        raise ValueError("Cole o cURL ou os headers do DevTools.")
+        raise ValueError("Paste the cURL or DevTools headers.")
     lower = text.lower()
     if lower.startswith("curl "):
         headers = _parse_curl_flags(text)

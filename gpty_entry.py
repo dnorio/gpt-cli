@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gpty.main com gpty_enhance (não editar site-packages)."""
+"""gpty.main with gpty_enhance (do not edit site-packages)."""
 from __future__ import annotations
 
 import sys

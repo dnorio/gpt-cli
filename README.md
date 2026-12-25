@@ -15,7 +15,7 @@ Credentials: **`~/.chatgpt/creds.json`** only (mode `600`) — never in this rep
 
 ## Install
 
-**Usuário (binário + payload):**
+**User (binary + payload):**
 
 ```bash
 curl -fsSL https://github.com/dnorio/gpt-cli/releases/latest/download/install-release.sh | bash
@@ -29,9 +29,9 @@ git clone https://github.com/dnorio/gpt-cli.git
 cd gpt-cli && make rust-install && ./install.sh
 ```
 
-O launcher **`gpt`** é Rust (`rust/gpt`); TUI/agente ainda rodam **gpty** (Python). Motor: [jerlendds/gpty](https://github.com/jerlendds/gpty) releases ou fork [dnorio/gpty](https://github.com/dnorio/gpty) (sync upstream).
+The **`gpt`** launcher is Rust (`rust/gpt`); TUI and agent still run **gpty** (Python). Engine: [jerlendds/gpty](https://github.com/jerlendds/gpty) releases or fork [dnorio/gpty](https://github.com/dnorio/gpty) (upstream sync).
 
-Requires Chrome CDP `127.0.0.1:9222`, Python 3.10+ com gpty, Node 22+ e Chromium (requisitos gpty).
+Requires Chrome CDP `127.0.0.1:9222`, Python 3.10+ with gpty, Node 22+, and Chromium (gpty requirements).
 
 ## Commands
 

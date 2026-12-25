@@ -8,7 +8,7 @@ __pycache__/
 .venv/
 venv/
 
-# runtime / máquina local
+# runtime / local machine
 env.sh
 .auth-server*
 auth-server.log

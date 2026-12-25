@@ -1,20 +1,20 @@
 # gpt-cli
 
-- **gpty** = https://github.com/dnorio/gpty (fork jerlendds), motor ChatGPT web.
-- **gpt-cli** = este repo: `bin/gpt`, patches, Herdr, CDP, testes.
+- **gpty** = https://github.com/dnorio/gpty (jerlendds fork), ChatGPT web engine.
+- **gpt-cli** = this repo: `bin/gpt`, patches, Herdr, CDP sync, tests.
 
 `./install.sh` → `~/.config/gpt-cli` + `~/bin/gpt`.
 
-## Antes de mudar
+## Before changes
 
 ```bash
 make test
 ```
 
-Obrigatório: `test_regression_shell.py`, `test_repo_security.py`, `test_harness_argv.py`, `test_gpty_patches.py` (se gpty instalado).
+Required: `test_regression_shell.py`, `test_repo_security.py`, `test_harness_argv.py`, `test_gpty_patches.py` (when gpty is installed).
 
 ## Secrets
 
-Nunca commitar: `creds.json`, `tokens.json`, `.env`, bundles chatreq/proof. Só `~/.chatgpt/`.
+Never commit: `creds.json`, `tokens.json`, `.env`, chatreq/proof bundles. Only `~/.chatgpt/`.
 
-Integração: `gpt_integrations.py` (CDP + Herdr). Não duplicar lógica no doctor.
+Integration: `gpt_integrations.py` (CDP + Herdr). Do not duplicate logic in the doctor.

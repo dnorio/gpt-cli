@@ -11,7 +11,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[command(
     name = "gpt",
     version = VERSION,
-    about = "ChatGPT no terminal (gpt-cli + gpty)",
+    about = "ChatGPT in the terminal (gpt-cli + gpty)",
     disable_help_subcommand = false
 )]
 struct Cli {
@@ -21,12 +21,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Agente no workspace (default se sem subcomando)
+    /// Workspace agent (default when no subcommand)
     #[command(visible_alias = "agent")]
     Harness,
-    /// TUI conversa
+    /// Chat TUI
     Chat,
-    /// Última thread no chat
+    /// Last thread in chat
     #[command(visible_aliases = ["-c"])]
     Continue,
     Atalhos,
@@ -56,12 +56,12 @@ enum Commands {
         args: Vec<String>,
     },
     Herdr,
-    /// gpty cru via _gpt-exec
+    /// Raw gpty via _gpt-exec
     Cli {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Checagem rápida CDP + layout de config (sem Python)
+    /// Quick CDP + config layout check (no Python)
     Probe,
 }
 
@@ -103,7 +103,7 @@ fn probe() -> Result<()> {
     if root.join("gpty_harness_enhance.py").is_file() {
         println!("payload: OK");
     } else {
-        anyhow::bail!("payload incompleto em {}", root.display());
+        anyhow::bail!("incomplete payload under {}", root.display());
     }
     Ok(())
 }

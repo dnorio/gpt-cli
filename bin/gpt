@@ -30,7 +30,7 @@ _chat() {
   exec python3 "$CHAT"
 }
 
-# Default primeiro: set -u quebra "$1" se avaliar antes com zero args.
+# Default first: with set -u, "$1" must not be read before checking argc.
 if [[ $# -eq 0 ]]; then
   export GPT_SKIP_BOOT="${GPT_SKIP_BOOT:-1}"
   export GPT_SKIP_LAYOUT="${GPT_SKIP_LAYOUT:-1}"
@@ -78,22 +78,22 @@ case "${cmd}" in
     ;;
   -h|--help)
     cat <<'EOF'
-gpt — ChatGPT no terminal
+gpt — ChatGPT in the terminal
 
-  gpt              agente no workspace (default)
-  gpt chat         só conversa
-  gpt agent        igual ao default
-  gpt continue     última thread (chat)
-  gpt keys         atalhos
-  gpt layout       janela Herdr
-  gpt doctor       checagens
-  gpt env          variáveis Herdr
-  gpt sync         credenciais via Chrome :9222
-  gpt restart      mata trava + reabre no painel
-  gpt go           layout + creds + abrir
-  GPT_PLAIN_FORCE=1 gpt  REPL legado
-  gpt herdr        plugin Herdr
-  gpt cli …        gpty sem patches
+  gpt              workspace agent (default)
+  gpt chat         chat only
+  gpt agent        same as default
+  gpt continue     last thread (chat)
+  gpt keys         shortcuts
+  gpt layout       Herdr window
+  gpt doctor       health checks
+  gpt env          Herdr env vars
+  gpt sync         credentials via Chrome :9222
+  gpt restart      kill stuck TUI + reopen pane
+  gpt go           layout + creds + open
+  GPT_PLAIN_FORCE=1 gpt  legacy REPL
+  gpt herdr        Herdr plugin bootstrap
+  gpt cli …        gpty without patches
 EOF
     exit 0
     ;;

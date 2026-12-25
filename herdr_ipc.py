@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Herdr pane API via UNIX socket (funciona fora do pane se o painel já tem sessão)."""
+"""Herdr pane API via UNIX socket (works out-of-pane if the panel already has a session)."""
 from __future__ import annotations
 
 import json
@@ -141,7 +141,7 @@ def active_pane_id() -> str | None:
 
 
 def set_chatgpt_state(state: str, *, message: str | None = None) -> bool:
-    """Estado Herdr (working/idle) no painel do processo — socket + CLI."""
+    """Herdr state (working/idle) on this process pane — socket + CLI."""
     global _last_state
     now = time.monotonic()
     with _STATE_LOCK:
@@ -316,7 +316,7 @@ def register_chatgpt(
     pane_id: str | None = None,
     state: str = "idle",
 ) -> bool:
-    """Registra o painel do processo como agente chatgpt (socket HERDR_* in-pane)."""
+    """Register this process pane as chatgpt agent (HERDR_* socket in-pane)."""
     if not herdr_client_up():
         return False
     env_pane = os.environ.get("HERDR_PANE_ID", "").strip()

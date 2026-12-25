@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Servidor local só 127.0.0.1: bookmarklet gpty + salvar creds sem file://."""
+"""Local server on 127.0.0.1: gpty bookmarklet + save creds without file://."""
 from __future__ import annotations
 
 import json
@@ -24,9 +24,9 @@ CREDS = Path(os.path.expanduser(os.environ.get("CHATGPT_CREDENTIALS", "~/.chatgp
 
 
 def load_bookmarklet_href() -> str:
-    pt = WWW / "cp-tokens.pt.js"
-    if pt.is_file():
-        js = pt.read_text(encoding="utf-8").strip()
+    bm_js = WWW / "cp-tokens.js"
+    if bm_js.is_file():
+        js = bm_js.read_text(encoding="utf-8").strip()
         return "javascript:" + quote(js, safe="(),:;{}[]!*'\"@#$&=+~`-_.?/</>")
 
     bm = Path.home() / ".chatgpt" / "bookmarklet.html"
@@ -44,7 +44,7 @@ def load_bookmarklet_href() -> str:
 
 
 def patch_bookmarklet(href: str) -> str:
-    """Alerta pt-BR + aceita www.chatgpt.com (bookmarklet original só chatgpt.com)."""
+    """English alert + accept www.chatgpt.com (upstream bookmarklet only chatgpt.com)."""
     if not href.startswith("javascript:"):
         return href
     js = unquote(href[len("javascript:") :])
@@ -54,8 +54,8 @@ def patch_bookmarklet(href: str) -> str:
     )
     js = js.replace(
         "alert('Open https://chatgpt.com first.');",
-        "alert('Abra https://chatgpt.com numa ABA do ChatGPT e clique o favorito gpty tokens LÁ. "
-        "Não clique o botão laranja na página localhost — só arraste ele para favoritos.');",
+        "alert('Open https://chatgpt.com in a ChatGPT tab and click the gpty tokens bookmark THERE. "
+        "Do not click the orange button on localhost — drag it to bookmarks only.');",
     )
     return "javascript:" + quote(js, safe="(),:;{}[]!*'\"@#$&=+~`-_.?/")
 
@@ -74,9 +74,9 @@ def token() -> str:
 
 def validate_creds(data: object) -> dict:
     if not isinstance(data, dict):
-        raise ValueError("JSON deve ser objeto")
+        raise ValueError("JSON must be an object")
     if not data.get("auth") or not data.get("cookie"):
-        raise ValueError("Faltam auth ou cookie — cole Cookie completo do DevTools")
+        raise ValueError("Missing auth or cookie — paste the full Cookie header from DevTools")
     return data
 
 
@@ -132,11 +132,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         if not self._check_token():
-            self._err(403, "token inválido — abra a URL que o gpt-auth imprimiu")
+            self._err(403, "invalid token — open the URL printed by gpt-auth")
             return
         n = int(self.headers.get("Content-Length", "0"))
         if n > 512_000:
-            self._err(413, "payload grande demais")
+            self._err(413, "payload too large")
             return
         raw = self.rfile.read(n)
         try:
@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 data = validate_creds(body)
         except (json.JSONDecodeError, UnicodeError) as e:
-            self._err(400, f"JSON/cURL inválido: {e}")
+            self._err(400, f"invalid JSON/cURL: {e}")
             return
         except ValueError as e:
             self._err(400, str(e))
@@ -168,7 +168,7 @@ def main() -> int:
     url = f"http://{BIND}:{PORT}/?token={tok}"
     print(url, flush=True)
     print(f"Token header: X-GPT-Auth-Token: {tok}", flush=True)
-    print("Ctrl+C para parar. Só localhost.", flush=True)
+    print("Ctrl+C to stop. Localhost only.", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

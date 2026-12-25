@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ChatGPT web — REPL direto (sem menu numérico). Comando-mãe: gpt"""
+"""ChatGPT web — direct REPL (no numeric menu). Parent command: gpt"""
 from __future__ import annotations
 
 import fcntl
@@ -71,16 +71,16 @@ def _status() -> str:
         with urllib.request.urlopen("http://127.0.0.1:9222/json/version", timeout=2):
             parts.append("CDP")
     except Exception:
-        parts.append("sem CDP")
+        parts.append("no CDP")
     if not CREDS.is_file():
-        return f"{' · '.join(parts)} · sem creds (/sync)"
+        return f"{' · '.join(parts)} · no creds (/sync)"
     try:
         d = json.loads(CREDS.read_text())
     except (OSError, json.JSONDecodeError):
-        return f"{' · '.join(parts)} · creds ruins (/sync)"
+        return f"{' · '.join(parts)} · bad creds (/sync)"
     if d.get("auth") and d.get("cookie"):
         if d.get("chatreq") and d.get("turnstile") and d.get("proof"):
-            parts.append("pronto")
+            parts.append("ready")
         else:
             parts.append("sync bundle (/sync)")
     else:
@@ -155,7 +155,7 @@ def _ensure_tokens() -> list[str]:
     print("bundle ainda fraco — sync --auto (Chrome)…", file=sys.stderr)
     if _refresh_bundle(auto=True):
         return token_argv(CREDS)
-    print("sem bundle fresco; send sem --tokens (lento ou falha). /sync", file=sys.stderr)
+    print("no fresh bundle; send without --tokens may be slow or fail. /sync", file=sys.stderr)
     return []
 
 
@@ -238,7 +238,7 @@ def _send(conv_id: str | None, title: str, msg: str) -> tuple[int, str | None]:
             _herdr_state("idle")
             zid = _zero_id()
             if zid and conv_id == zid:
-                print("Thread fixa pode ter geração presa — /new ou cancela no site", file=sys.stderr)
+                print("Pinned thread may be stuck generating — /new or cancel in the browser", file=sys.stderr)
             return 1, None
         if err and "error:" in err:
             print(err.strip(), file=sys.stderr)
@@ -286,15 +286,15 @@ def _sync() -> None:
 
 def _help() -> None:
     print(
-        """Comandos:
+        """Commands:
   /sync          creds + bundle (Chrome CDP)
-  /kill          mata gpty preso (mesmo que gpt-kill)
-  /threads       listar conversas
-  /thread <nome> trocar thread (ex: /thread zero)
-  /new           nova conversa (não mexe no Project Zero)
+  /kill          kill stuck gpty (same as gpt-kill)
+  /threads       list conversations
+  /thread <name> switch thread (e.g. /thread zero)
+  /new           new conversation (does not change Project Zero)
   /help
 
-Ctrl+C ou /quit sai."""
+Ctrl+C or /quit to exit."""
     )
 
 
@@ -305,7 +305,7 @@ def _initial_thread() -> tuple[str | None, str]:
     scratch = _load_scratch()
     if scratch:
         return scratch
-    return None, "nova (1ª msg cria thread)"
+    return None, "new (first message creates thread)"
 
 
 def main() -> int:
@@ -341,22 +341,22 @@ def main() -> int:
                 print(f"  {t}")
             continue
         if low == "/new":
-            conv_id, title = None, "nova (1ª msg cria thread)"
-            print("→ conversa nova")
+            conv_id, title = None, "new (first message creates thread)"
+            print("→ new conversation")
             continue
         if low.startswith("/thread "):
             q = line.split(maxsplit=1)[1].strip()
             if q.lower() in ("zero", "project zero", "pz"):
                 zid = _zero_id()
                 if not zid:
-                    print("defina GPT_ZERO_CONV_ID em env.sh")
+                    print("set GPT_ZERO_CONV_ID in env.sh")
                     continue
-                conv_id, title = zid, "thread fixa"
+                conv_id, title = zid, "pinned thread"
                 print(f"→ {title}")
                 continue
             pick = _pick_by_name(q)
             if not pick:
-                print("não achei thread")
+                print("thread not found")
                 continue
             conv_id, title = pick
             print(f"→ {title}")
@@ -365,7 +365,7 @@ def main() -> int:
         if new_id:
             conv_id, title = new_id, "CLI scratch"
             _save_scratch(new_id)
-            print(f"↳ thread {new_id[:8]}… salva em scratch", file=sys.stderr)
+            print(f"↳ thread {new_id[:8]}… saved to scratch", file=sys.stderr)
 
     return 0
 

@@ -154,7 +154,7 @@ def workspace_dir(env: dict[str, str]) -> Path:
 
 
 def herdr_register_verbose() -> None:
-    """Registra agente chatgpt; avisa se painel Herdr errado."""
+    """Register chatgpt agent; warn when Herdr pane is wrong."""
     try:
         from herdr_ipc import herdr_client_up, herdr_env_status, register_chatgpt
 
@@ -164,20 +164,20 @@ def herdr_register_verbose() -> None:
         if not register_chatgpt(state="idle"):
             if not os.environ.get("HERDR_PANE_ID"):
                 sys.stderr.write(
-                    "Herdr: sem HERDR_PANE_ID — painel ChatGPT no Herdr, depois `gpt`. "
-                    "Ver: gpt env · gpt restart\n"
+                    "Herdr: missing HERDR_PANE_ID — open ChatGPT pane in Herdr, then run `gpt`. "
+                    "See: gpt env · gpt restart\n"
                 )
             elif st.get("pane_env_match") == "stale":
                 sys.stderr.write(
-                    f"Herdr: HERDR_PANE_ID={st.get('HERDR_PANE_ID')} ≠ foco {st.get('herdr_pane_current')} "
-                    "— roda `gpt` no painel certo.\n"
+                    f"Herdr: HERDR_PANE_ID={st.get('HERDR_PANE_ID')} ≠ focus {st.get('herdr_pane_current')} "
+                    "— run `gpt` in the correct pane.\n"
                 )
     except Exception:
         pass
 
 
 def prelaunch(*, herdr_hints: bool = False) -> None:
-    """Herdr watchdog + registro + sync CDP em background (não bloqueia TUI)."""
+    """Herdr watchdog + registration + background CDP sync (non-blocking)."""
     from gpt_integrations import herdr_register_idle, sync_creds_background_if_needed
 
     herdr_watchdog_async()

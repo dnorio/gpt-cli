@@ -1,4 +1,4 @@
-r"""Regressão: wrapper bash com set -u (gpt sem args não pode explodir em $1)."""
+r"""Regression: bash wrapper with set -u (gpt with no args must not expand $1)."""
 from __future__ import annotations
 
 import os
@@ -33,7 +33,7 @@ def test_gpt_zero_args_no_unbound_variable() -> None:
 def test_gpt_help() -> None:
     p = _run_gpt("--help")
     assert p.returncode == 0
-    assert "agente" in p.stdout
+    assert "workspace agent" in p.stdout
 
 
 def test_gpt_chat_dry() -> None:
@@ -45,7 +45,6 @@ def test_gpt_chat_dry() -> None:
 def test_gpt_doctor_from_repo_cfg() -> None:
     env = os.environ.copy()
     env["GPT_CLI_CFG"] = str(ROOT)
-    # doctor usa path fixo em gpt_doctor CFG = parent — rodar como módulo
     p = subprocess.run(
         [os.environ.get("GPT_PYTHON", "python3"), str(ROOT / "gpt_doctor.py")],
         capture_output=True,

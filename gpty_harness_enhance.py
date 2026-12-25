@@ -1,4 +1,4 @@
-"""Patches do loop agente gpty: Herdr, @path, histórico."""
+"""gpty agent loop patches: Herdr, @path, history resume."""
 from __future__ import annotations
 
 import asyncio
@@ -72,7 +72,7 @@ def apply() -> None:
         except Exception:
             root_show = str(root)
         self.notify(
-            f"{root_show} · Ctrl+S envia · @arquivo · Ctrl+R histórico",
+            f"{root_show} · Ctrl+S send · @file · Ctrl+R history",
             timeout=8,
             severity="information",
         )
@@ -107,7 +107,7 @@ def apply() -> None:
         if self.busy:
             self.harness.cancel()
             self.busy = False
-            self.notify("Cancelado.", timeout=3)
+            self.notify("Canceled.", timeout=3)
             _herdr("idle")
         else:
             _herdr("idle")
@@ -124,8 +124,8 @@ def apply() -> None:
 
     HarnessApp.BINDINGS = [
         *HarnessApp.BINDINGS,
-        ws.Binding("f9,ctrl+backslash", "dn_kill", "Sair", priority=True, show=False),
-        ws.Binding("o", "history_read_only", "Só ler histórico", show=False),
+        ws.Binding("f9,ctrl+backslash", "dn_kill", "Quit", priority=True, show=False),
+        ws.Binding("o", "history_read_only", "Read-only history", show=False),
     ]
 
     _orig_interrupt = HarnessApp.action_interrupt
@@ -136,7 +136,7 @@ def apply() -> None:
             self.harness.cancel()
             self.busy = False
             _herdr("idle")
-            self.notify("Cancelado (Ctrl+C). De novo para sair.", timeout=4)
+            self.notify("Canceled (Ctrl+C). Press again to quit.", timeout=4)
             return
         _orig_interrupt(self)
 
@@ -171,7 +171,7 @@ def apply() -> None:
                     composer.text = expanded
                     if inc:
                         short = ", ".join(Path(p).name for p in inc[:4])
-                        self.notify(f"Incluído: {short}", timeout=4)
+                        self.notify(f"Included: {short}", timeout=4)
         except Exception:
             pass
         await _orig_submit(self)
@@ -186,7 +186,7 @@ def apply() -> None:
         if app is not None and getattr(app, "busy", False):
             app.harness.cancel()
             app.busy = False
-            app.notify("Cancelado (Ctrl+C).", timeout=3)
+            app.notify("Canceled (Ctrl+C).", timeout=3)
             _herdr("idle")
             return
         return _orig_textarea_copy(self)
@@ -206,36 +206,36 @@ def apply() -> None:
                 self.harness.cancel()
                 self.busy = False
                 _herdr("idle")
-                self.notify("Cancelado.", timeout=3)
+                self.notify("Canceled.", timeout=3)
             return
         await _orig_app_on_key(self, event)
 
     HarnessApp.on_key = on_key_dn  # type: ignore[method-assign]
 
-    # Histórico: Enter continua thread web (default gpty só abria leitura).
+    # History: Enter resumes web thread (default gpty was read-only).
     HarnessApp.can_resume = True
     _read_archive_inner = ws.WorkspaceApp._read_archive.__wrapped__
 
     async def _dn_resume_conversation(self, conversation) -> None:
         if self.busy:
-            self.notify("Cancela com Ctrl+C antes de retomar.", severity="warning", timeout=4)
+            self.notify("Press Ctrl+C to cancel before resuming.", severity="warning", timeout=4)
             return
         self.busy = True
         try:
-            self.query_one("#history-note", Static).update("Abrindo thread…")
+            self.query_one("#history-note", Static).update("Opening thread…")
         except Exception:
             pass
         backend = self.harness.model
         if not isinstance(backend, ChatGPTModel):
             self.busy = False
-            self.notify("Sessão web indisponível.", severity="error")
+            self.notify("Web session unavailable.", severity="error")
             return
         client = backend.client
         try:
             await asyncio.to_thread(client.resume_conversation, conversation.id)
         except Exception as exc:
             self.busy = False
-            self.notify(clean(str(exc)), severity="error", title="Não retomou")
+            self.notify(clean(str(exc)), severity="error", title="Resume failed")
             return
 
         backend.conversation_id = client.conversation_id
@@ -287,7 +287,7 @@ def apply() -> None:
     def action_history_read_only(self) -> None:
         index = self.query_one("#history-list", OptionList).highlighted
         if index is None or index >= len(self._history_shown):
-            self.notify("Escolhe uma thread (↑↓).", timeout=3)
+            self.notify("Pick a thread (↑↓).", timeout=3)
             return
         self._dn_history_read_only = True
         conv = self._history_shown[index]
@@ -305,7 +305,7 @@ def apply() -> None:
             return
         if self._history_shown:
             self.query_one("#history-note", Static).update(
-                "↑↓ · Enter retoma · o leitura · Esc fecha"
+                "↑↓ · Enter resume · o read-only · Esc close"
             )
 
     ws.WorkspaceApp._filter_history = _filter_history_pt  # type: ignore[method-assign]

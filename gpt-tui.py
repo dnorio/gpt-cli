@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TUI única — ChatGPT web (gpty). Comando-mãe: gpt"""
+"""Single TUI — ChatGPT web (gpty). Parent command: gpt"""
 from __future__ import annotations
 
 import json
@@ -72,15 +72,15 @@ def _cdp_ok() -> bool:
 
 def _creds_ok() -> tuple[bool, str]:
     if not CREDS.is_file():
-        return False, "sem creds"
+        return False, "no creds"
     try:
         data = json.loads(CREDS.read_text())
     except (OSError, json.JSONDecodeError):
-        return False, "creds inválidos"
+        return False, "invalid creds"
     if not data.get("auth") or not data.get("cookie"):
-        return False, "auth/cookie faltando"
+        return False, "missing auth/cookie"
     bundle = bool(data.get("chatreq") and data.get("turnstile") and data.get("proof"))
-    return True, "bundle ok" if bundle else "auth ok (bundle fraco)"
+    return True, "bundle ok" if bundle else "auth ok (weak bundle)"
 
 
 def _clear() -> None:
@@ -116,7 +116,7 @@ def _header() -> None:
     cdp = "CDP ok" if _cdp_ok() else "CDP off"
     ok, cred = _creds_ok()
     cred_s = cred if ok else cred
-    print("ChatGPT Web (chatgpt.com) — não Codex")
+    print("ChatGPT Web (chatgpt.com) — not Codex")
     print(f"  {cdp}  |  {cred_s}")
     print()
 
@@ -131,8 +131,8 @@ def _sync() -> None:
 
 
 def _sync_sniff() -> None:
-    print("Abre a aba ChatGPT. Enter numa msg curta AGORA.")
-    print("Escutando até 60s…")
+    print("Open the ChatGPT tab. Send a short message NOW, then press Enter here.")
+    print("Listening up to 60s…")
     p = _run(
         [str(BIN / "gpt-sync"), "--sniff-send", "--no-reload", "--wait", "60"],
         timeout=90,
@@ -144,7 +144,7 @@ def _sync_sniff() -> None:
 def _list_threads(limit: int = 25) -> list[tuple[str, str]]:
     p = _run([str(BIN / "gpt-list")], timeout=90)
     if p.returncode != 0:
-        sys.stderr.write(p.stderr or "gpt-list falhou\n")
+        sys.stderr.write(p.stderr or "gpt-list failed\n")
         return []
     rows: list[tuple[str, str]] = []
     for line in p.stdout.splitlines():
@@ -159,12 +159,12 @@ def _list_threads(limit: int = 25) -> list[tuple[str, str]]:
 
 def _pick_thread(rows: list[tuple[str, str]]) -> tuple[str, str] | None:
     if not rows:
-        print("Nenhuma thread — rode Sync.")
+        print("No threads — run Sync.")
         return None
     print()
     for i, (_, title) in enumerate(rows, 1):
         print(f"  {i:2}. {title[:70]}")
-    print("  0. voltar")
+    print("  0. back")
     print()
     raw = input("Thread [#]: ").strip()
     if raw in ("", "0"):
@@ -214,14 +214,14 @@ def _send(conv_id: str, title: str, msg: str) -> None:
         )
         out, err = proc.communicate(timeout=300)
     except subprocess.TimeoutExpired:
-        print("Timeout 5min — gpt-kill se travou.")
+        print("Timeout 5min — run gpt-kill if stuck.")
         return
     if err and "error:" in err:
         print(err.strip())
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
     elif proc.returncode != 0 and not err:
-        print(f"Falhou (exit {proc.returncode}). Tenta sync-sniff (menu 2).")
+        print(f"Failed (exit {proc.returncode}). Try sync-sniff (menu 2).")
 
 
 def _chat_loop(conv_id: str, title: str) -> None:
@@ -256,9 +256,9 @@ def _open_zero() -> None:
             _chat_loop(uid, title)
             return
     if zid:
-        _chat_loop(zid, "thread fixa")
+        _chat_loop(zid, "pinned thread")
         return
-    print("defina GPT_ZERO_CONV_ID em env.sh")
+    print("set GPT_ZERO_CONV_ID in env.sh")
 
 
 def _menu_chat() -> None:
@@ -271,7 +271,7 @@ def _menu_chat() -> None:
 def _herdr_open() -> None:
     herdr = os.environ.get("HERDR_BIN_PATH", shutil.which("herdr") or "")
     if not herdr:
-        print("herdr não no PATH")
+        print("herdr not on PATH")
         return
     subprocess.run(
         [
@@ -292,7 +292,7 @@ def _autobootstrap() -> None:
     boot = CFG / "gpt-autobootstrap.py"
     if not boot.is_file():
         return
-    sys.stderr.write("Preparando sessão…\n")
+    sys.stderr.write("Preparing session…\n")
     sys.stderr.flush()
     subprocess.run(
         [sys.executable, str(boot), "--quiet", "--no-pane"],
@@ -303,7 +303,7 @@ def _autobootstrap() -> None:
 
 def main() -> int:
     if not shutil.which(str(BIN / "gpt-sync")):
-        print("Instala gpty + wrappers (install.sh / ~/bin)", file=sys.stderr)
+        print("Install gpty + wrappers (install.sh / ~/bin)", file=sys.stderr)
         return 1
 
     if os.environ.get("GPT_SKIP_BOOT") != "1":
@@ -312,16 +312,16 @@ def main() -> int:
     while True:
         _clear()
         _header()
-        print("  1  Sync sessão (Chrome CDP)")
-        print("  2  Sync bundle (msg na aba → gpt-go)")
-        print("  3  Chat — escolher thread")
+        print("  1  Sync session (Chrome CDP)")
+        print("  2  Sync bundle (message in tab → gpt-go)")
+        print("  3  Chat — pick thread")
         print("  4  Chat — Project Zero")
-        print("  5  Listar threads (texto)")
-        print("  h  Abrir painel Herdr (se tiver)")
-        print("  q  Sair")
+        print("  5  List threads (text)")
+        print("  h  Open Herdr pane (if configured)")
+        print("  q  Quit")
         print()
         try:
-            k = _one_key("Opção: ", "12345hq")
+            k = _one_key("Choice: ", "12345hq")
         except KeyboardInterrupt:
             print()
             return 0

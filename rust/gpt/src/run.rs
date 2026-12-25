@@ -65,7 +65,7 @@ fn else_path(prefix: &str, name: &str) -> Result<std::path::PathBuf> {
     if p.is_file() {
         Ok(p)
     } else {
-        anyhow::bail!("não achei {name} em PATH ou ~/bin")
+        anyhow::bail!("{name} not found on PATH or in ~/bin")
     }
 }
 
@@ -81,7 +81,7 @@ pub fn gpty_raw(args: &[String]) -> Result<()> {
     std::env::set_var("GPT_CLI_CFG", root.to_string_lossy().as_ref());
     let exec_sh = cfg::home_bin().join("_gpt-exec.sh");
     if !exec_sh.is_file() {
-        anyhow::bail!("_gpt-exec.sh não está em ~/bin — rode install.sh");
+        anyhow::bail!("_gpt-exec.sh missing from ~/bin — run install.sh");
     }
     let mut cmd = Command::new("bash");
     cmd.arg("-ueo").arg("pipefail").arg(&exec_sh);

@@ -1,4 +1,4 @@
-"""Patches no TUI gpty: tempo, cores, cópia, atalhos."""
+"""gpty TUI patches: timestamps, colors, copy, shortcuts."""
 from __future__ import annotations
 
 import asyncio
@@ -35,21 +35,20 @@ def apply() -> None:
     ws.COMPACT_WIDTH = int(os.environ.get("GPT_COMPACT_WIDTH", "100"))
     ws.NARROW_WIDTH = int(os.environ.get("GPT_NARROW_WIDTH", "52"))
 
-    # /help em PT
     import gpty.chat_tui as ct
 
     ct.COMMANDS = (
-        "/new · conversa nova\n"
-        "/resume ID · abrir thread\n"
-        "/model · modelo e thinking\n"
-        "/images · galeria de imagens\n"
-        "/quit · sair\n"
-        "? · atalhos (tecla)\n"
-        "F8 · print Windows (Win+Shift+S → cola img)\n"
-        "@arquivo · inclui arquivo/pasta no envio (workspace)\n"
-        "/cat /ls /run /pwd · máquina local (não envia)\n"
-        "/local · ajuda arquivos locais\n"
-        "Clique mensagem · ↑↓ · c copia · duplo-clique copia · drag seleciona"
+        "/new · new conversation\n"
+        "/resume ID · open thread\n"
+        "/model · model and thinking\n"
+        "/images · image gallery\n"
+        "/quit · quit\n"
+        "? · shortcuts\n"
+        "F8 · Windows screenshot (Win+Shift+S → paste image)\n"
+        "@path · embed file/folder before send (workspace)\n"
+        "/cat /ls /run /pwd · local machine (not sent to web)\n"
+        "/local · local file help\n"
+        "Click message · ↑↓ · c copy · double-click copy · drag to select"
     )
 
     _orig_entry = transcript.message_entry
@@ -136,7 +135,7 @@ TranscriptLog.-can-focus:focus {
     def copy_message_pt(self) -> None:
         _orig_copy_msg(self)
         if self.message is not None:
-            self.app.notify("Mensagem copiada.", timeout=2)
+            self.app.notify("Message copied.", timeout=2)
 
     ws.TranscriptLog.action_copy_message = copy_message_pt  # type: ignore[method-assign]
 
@@ -156,7 +155,7 @@ TranscriptLog.-can-focus:focus {
     def action_show_shortcuts(self) -> None:
         body = _HELP.read_text(encoding="utf-8") if _HELP.is_file() else COMMANDS
         lines = [ln for ln in body.splitlines() if ln.strip()][:28]
-        self.notify("\n".join(lines), title="Atalhos", timeout=12)
+        self.notify("\n".join(lines), title="Shortcuts", timeout=12)
 
     ChatApp.action_show_shortcuts = action_show_shortcuts  # type: ignore[attr-defined]
     async def action_paste_winshot(self) -> None:
@@ -191,17 +190,17 @@ TranscriptLog.-can-focus:focus {
         try:
             await asyncio.to_thread(shutil.copy2, latest, dest)
         except OSError:
-            self.notify("Não consegui copiar o PNG.", severity="error")
+            self.notify("Could not copy the PNG.", severity="error")
             return
         self._insert_paste(f"[!!{dest}]", image=True)
-        self.notify("Print anexado no rascunho — Enter envia.", timeout=3)
+        self.notify("Screenshot attached to draft — Enter to send.", timeout=3)
 
     ChatApp.action_paste_winshot = action_paste_winshot  # type: ignore[attr-defined]
     ChatApp.BINDINGS = [
         *ChatApp.BINDINGS,
-        ws.Binding("question_mark,slash shift+question_mark", "show_shortcuts", "Atalhos", priority=True),
+        ws.Binding("question_mark,slash shift+question_mark", "show_shortcuts", "Shortcuts", priority=True),
         ws.Binding("f8,ctrl+shift+v", "paste_winshot", "Print", priority=True, show=False),
-        ws.Binding("f9,ctrl+backslash", "dn_kill_tui", "Sair forçado", priority=True, show=False),
+        ws.Binding("f9,ctrl+backslash", "dn_kill_tui", "Force quit", priority=True, show=False),
         ws.Binding("ctrl+shift+c", "dn_cancel_send", "Cancelar envio", priority=True, show=False),
     ]
 
@@ -211,7 +210,7 @@ TranscriptLog.-can-focus:focus {
     def copy_marked_pt(self) -> bool:
         ok = _orig_marked(self)
         if ok:
-            self.notify("Seleção copiada.", timeout=2)
+            self.notify("Selection copied.", timeout=2)
         return ok
 
     ws.WorkspaceApp.copy_marked = copy_marked_pt  # type: ignore[method-assign]
@@ -255,7 +254,7 @@ TranscriptLog.-can-focus:focus {
         if w and w < 120:
             layout_hint = "Largura baixa — `gpt layout`. "
         self.notify(
-            f"{layout_hint}F8 print · ? atalhos · Ctrl+C cancela · Ctrl+Q sai",
+            f"{layout_hint}F8 print · ? shortcuts · Ctrl+C cancel · Ctrl+Q quit",
             timeout=11,
             severity="information",
         )
@@ -305,7 +304,7 @@ TranscriptLog.-can-focus:focus {
         if time.monotonic() - last < 45:
             return
         ChatApp._dn_force_reset_busy(self, status="Demorou demais — reset")
-        self.notify("Travou; sincronizei credenciais. Tente de novo.", severity="warning", timeout=8)
+        self.notify("Stuck; synced credentials. Try again.", severity="warning", timeout=8)
         _spawn_gpt_sync()
         setattr(self, "_dn_busy_since", 0.0)
 
@@ -335,7 +334,7 @@ TranscriptLog.-can-focus:focus {
 
         threading.Thread(target=_run, name="gpt-sync-bg", daemon=True).start()
 
-    def _force_reset_busy(self, *, status: str = "Cancelado · draft mantido") -> None:
+    def _force_reset_busy(self, *, status: str = "Canceled · draft kept") -> None:
         try:
             self.workers.cancel_all()
         except Exception:
@@ -379,7 +378,7 @@ TranscriptLog.-can-focus:focus {
         if _dn_is_waiting(self):
             _dn_cancel_wait(self)
             return
-        self.notify("Nada aguardando.", timeout=2)
+        self.notify("Nothing waiting.", timeout=2)
 
     def action_dn_kill_tui(self) -> None:
         _dn_cancel_wait(self, msg="Saindo (F9).", kill=True)
@@ -426,7 +425,7 @@ TranscriptLog.-can-focus:focus {
     @wraps(_orig_submit)
     def submit_herdr(self) -> None:
         if self._busy and self.composer.text.rstrip():
-            self.notify("Aguardando resposta… Ctrl+C cancela.", severity="warning", timeout=4)
+            self.notify("Waiting for response… Ctrl+C to cancel.", severity="warning", timeout=4)
             return
         was_busy = self._busy
         text = self.composer.text.rstrip()
@@ -469,7 +468,7 @@ TranscriptLog.-can-focus:focus {
                 if not bundle_fresh(load_creds(_CREDS)):
                     _spawn_gpt_sync()
                     self.notify(
-                        "Sessão velha — sincronizando. Tente enviar de novo em instantes.",
+                        "Stale session — syncing. Try sending again in a moment.",
                         severity="warning",
                         timeout=6,
                     )
@@ -484,7 +483,7 @@ TranscriptLog.-can-focus:focus {
                     self.composer.text = expanded
                     if included:
                         short = ", ".join(Path(p).name for p in included[:4])
-                        self.notify(f"Incluído: {short}", timeout=4)
+                        self.notify(f"Included: {short}", timeout=4)
             except Exception:
                 pass
         _orig_submit(self)
@@ -504,7 +503,7 @@ TranscriptLog.-can-focus:focus {
             )
         except asyncio.TimeoutError:
             _force_reset_busy(self, status="Sem resposta")
-            self.notify("Demorou demais. Sincronizei a sessão; tente de novo ou /new.", severity="error", timeout=10)
+            self.notify("Timed out. Synced session; try again or /new.", severity="error", timeout=10)
             _spawn_gpt_sync()
             return
         except asyncio.CancelledError:
@@ -561,7 +560,7 @@ TranscriptLog.-can-focus:focus {
     @wraps(_orig_quit)
     def quit_busy_escape(self) -> None:
         if _dn_is_waiting(self):
-            _dn_cancel_wait(self, msg="Cancelado. Ctrl+Q de novo sai sem envio.")
+            _dn_cancel_wait(self, msg="Canceled. Ctrl+Q again to quit without sending.")
             return
         _herdr_state_bg("idle")
         self.exit()

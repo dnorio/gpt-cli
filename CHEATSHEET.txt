@@ -1,38 +1,38 @@
-GPT WEB (mesmas conversas do chatgpt.com) — não é Codex
+GPT WEB (same threads as chatgpt.com) — not Codex
 
-COMANDO-MÃE:  gpt          (harness ChatGPT — tools locais, Ctrl+S)
-              gpt chat       conversa web / gpt restart  destrava painel Herdr
-              gpt continue última thread · gpt doctor · gpt layout (Herdr largo)
-Herdr:        gpt herdr      split ao lado do agent (codex/grok)
-TUI:          /new /resume /model /images — Enter envia
-              ? atalhos · F8 print (Win+Shift+S antes) · c / duplo-clique copia
-Legado:       GPT_PLAIN_FORCE=1 gpt   (chatgpt› REPL lixo)
+MAIN COMMANDS:  gpt          (ChatGPT harness — local tools, Ctrl+S)
+                gpt chat     web chat / gpt restart fixes stuck Herdr pane
+                gpt continue last thread · gpt doctor · gpt layout (wide Herdr)
+Herdr:          gpt herdr    split beside codex/grok agent
+TUI:            /new /resume /model /images — Enter sends
+                ? shortcuts · F8 screenshot (Win+Shift+S first) · c / double-click copy
+Legacy:         GPT_PLAIN_FORCE=1 gpt   (chatgpt› REPL)
 
-Pré-req: Chrome chatgpt.com logado, CDP :9222
+Prereq: Chrome chatgpt.com logged in, CDP :9222
 
-LOGIN (prefira CDP — agente Grok pode rodar gpt-sync):
-  Abre chatgpt.com logado no Chrome (debug :9222)
-  gpt-sync                    # auth (+ bundle do reload; só gpt-list)
+LOGIN (prefer CDP — Grok agent may run gpt-sync):
+  Open chatgpt.com in Chrome (debug :9222)
+  gpt-sync                    # auth (+ bundle from reload; gpt-list only)
   gpt-list
 
-  gpt-go precisa bundle fresco (one-shot):
-  gpt-sync --sniff-send       # Enter numa msg na aba ChatGPT
-  gpt-go zero 'pergunta'
+  gpt-go needs a fresh bundle (one-shot):
+  gpt-sync --sniff-send       # press Enter after sending a message in the tab
+  gpt-go zero 'your question'
 
-Fallback cURL (~2 min) — bookmarklet NÃO (CSP):
+Fallback cURL (~2 min) — bookmarklet blocked (CSP):
   gpt-auth --curl → http://127.0.0.1:8765
-  F12 Rede → POST conversation → Copiar cURL → colar → Salvar
+  F12 Network → POST conversation → Copy cURL → paste → Save
 
-Project Zero (texto plano, sem ASCII):
-  gpt-go zero 'pergunta'
+Project Zero (plain text, no ASCII):
+  gpt-go zero 'question'
   gpt-repl zero
   gpt-shot && gpt-go zero 'print [!!~/projects/.screenshots/latest.png]'
 
-  Painel Herdr ChatGPT = mesmo TUI (reabre o pane)
+  Herdr ChatGPT pane = same TUI (reopens the pane)
 
-Print sem colar no Cursor:
-  gpt-shot → gpt-img 'preciso mais hardware?'
+Screenshot without pasting into Cursor:
+  gpt-shot → gpt-img 'need more hardware?'
 
-Segurança:
-  credenciais só ~/.chatgpt/creds.json (600)
-  não commitar; renovar com gpt-auth se falhar
+Security:
+  credentials only ~/.chatgpt/creds.json (600)
+  never commit; renew with gpt-auth if sync fails

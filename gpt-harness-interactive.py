@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Default `gpt`: loop agente gpty no workspace local."""
+"""Default `gpt`: gpty agent loop on the local workspace."""
 from __future__ import annotations
 
 import os

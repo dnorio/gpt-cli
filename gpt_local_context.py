@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contexto da máquina no chat web (light harness): @path, /cat, /ls, /run."""
+"""Local machine context in web chat (light harness): @path, /cat, /ls, /run."""
 from __future__ import annotations
 
 import os
@@ -11,7 +11,7 @@ MAX_INLINE_BYTES = int(os.environ.get("GPT_LOCAL_MAX_BYTES", "48000"))
 RUN_TIMEOUT = float(os.environ.get("GPT_LOCAL_RUN_TIMEOUT", "45"))
 MAX_RUN_CHARS = int(os.environ.get("GPT_LOCAL_RUN_CHARS", "16000"))
 
-# @~/foo  @./bar  @rel/baz  (não pega @http)
+# @~/foo  @./bar  @rel/baz  (does not match @http)
 AT_REF = re.compile(r"(?<![\w/@])@((?:~|\.{1,2})?[/\w.@+-]+)")
 
 _LANG = {
@@ -69,7 +69,7 @@ def _list_dir(path: Path, *, limit: int = 200) -> str:
     try:
         entries = sorted(path.iterdir(), key=lambda c: (not c.is_dir(), c.name.lower()))
     except OSError as exc:
-        return f"erro: {exc}"
+        return f"error: {exc}"
     for child in entries[:limit]:
         mark = "d" if child.is_dir() else "f"
         lines.append(f"{mark} {child.name}")
@@ -84,7 +84,7 @@ def fence_path(path: Path, body: str) -> str:
 
 
 def expand_at_refs(text: str, *, root: Path | None = None) -> tuple[str, list[str]]:
-    """Substitui @caminhos por blocos de código antes de enviar ao ChatGPT."""
+    """Replace @paths with code blocks before sending to ChatGPT."""
     root = root or workspace_root()
     included: list[str] = []
 
@@ -100,7 +100,7 @@ def expand_at_refs(text: str, *, root: Path | None = None) -> tuple[str, list[st
             included.append(str(path))
             return fence_path(path, _list_dir(path))
         if not path.is_file():
-            return f"{match.group(0)} `[local: não existe]`"
+            return f"{match.group(0)} `[local: missing]`"
         included.append(str(path))
         return fence_path(path, _read_text(path))
 
@@ -111,7 +111,7 @@ def expand_at_refs(text: str, *, root: Path | None = None) -> tuple[str, list[st
 def _run_shell(command: str, *, root: Path) -> str:
     command = command.strip()
     if not command:
-        return "comando vazio"
+        return "empty command"
     try:
         proc = subprocess.run(
             ["bash", "-c", command],
@@ -122,17 +122,17 @@ def _run_shell(command: str, *, root: Path) -> str:
             env={**os.environ, "NO_COLOR": "1"},
         )
     except subprocess.TimeoutExpired:
-        return f"timeout após {RUN_TIMEOUT:g}s"
+        return f"timeout after {RUN_TIMEOUT:g}s"
     out = (proc.stdout or "") + (("\n" + proc.stderr) if proc.stderr else "")
-    out = out.strip() or "(sem saída)"
+    out = out.strip() or "(no output)"
     if len(out) > MAX_RUN_CHARS:
-        out = out[:MAX_RUN_CHARS] + f"\n… [truncado em {MAX_RUN_CHARS} chars]"
+        out = out[:MAX_RUN_CHARS] + f"\n… [truncated at {MAX_RUN_CHARS} chars]"
     return f"exit {proc.returncode}\n{out}"
 
 
 def try_slash_local(line: str) -> tuple[bool, str | None, str]:
     """
-    Comandos locais que NÃO vão pro ChatGPT — injetam no composer.
+    Local commands that do NOT go to ChatGPT — inject into the composer.
 
     Returns: (handled, new_composer_text | None, notify_message)
     """
@@ -152,7 +152,7 @@ def try_slash_local(line: str) -> tuple[bool, str | None, str]:
             "/cat PATH · /ls [PATH] · /run CMD · /pwd · /ws\n"
             "gpt harness → loop com tools (read/list/shell)"
         )
-        return True, body, "Ajuda local"
+        return True, body, "Local help"
 
     if cmd == "/pwd":
         body = f"cwd: {Path.cwd()}\nworkspace: {root}"
@@ -166,7 +166,7 @@ def try_slash_local(line: str) -> tuple[bool, str | None, str]:
         try:
             path = resolve_in_workspace(rel, root=root)
             if not path.is_dir():
-                return True, None, f"não é diretório: {rel}"
+                return True, None, f"not a directory: {rel}"
             body = fence_path(path, _list_dir(path))
             return True, body.strip(), f"ls {path}"
         except (OSError, PermissionError) as exc:
@@ -182,7 +182,7 @@ def try_slash_local(line: str) -> tuple[bool, str | None, str]:
             elif path.is_file():
                 body = fence_path(path, _read_text(path))
             else:
-                return True, None, f"sem arquivo: {arg}"
+                return True, None, f"no such file: {arg}"
             return True, body.strip(), f"cat {path.name}"
         except (OSError, PermissionError) as exc:
             return True, None, str(exc)

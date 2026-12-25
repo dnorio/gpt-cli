@@ -4,7 +4,7 @@ _gpt_creds() {
   [[ -f "${HOME}/.config/gpt-cli/env.sh" ]] && source "${HOME}/.config/gpt-cli/env.sh"
   local CREDS="${CHATGPT_CREDENTIALS:-${HOME}/.chatgpt/creds.json}"
   if [[ ! -f "$CREDS" ]]; then
-    echo "Sem credenciais: $CREDS — rode gpt-auth" >&2
+    echo "No credentials: $CREDS — run gpt-auth" >&2
     return 1
   fi
   printf '%s' "$CREDS"
@@ -14,7 +14,7 @@ _gpt_py() {
   # shellcheck source=/dev/null
   [[ -f "${HOME}/.config/gpt-cli/env.sh" ]] && source "${HOME}/.config/gpt-cli/env.sh"
   if [[ ! -x "${GPT_PYTHON:-}" ]]; then
-    echo "GPT_PYTHON não encontrado — reinstale gpt (install.sh)" >&2
+    echo "GPT_PYTHON not found — reinstall gpt (install.sh)" >&2
     return 1
   fi
   printf '%s' "$GPT_PYTHON"
@@ -59,7 +59,7 @@ _gpt_exec() {
   exec "$PY" -m gpty.main --credentials "$CREDS" "${tok[@]}" "$@"
 }
 
-# Sem Rich/Mermaid ASCII: stdout não pode ser TTY. Sem log "Loading credentials" no stderr.
+# Plain send: stdout must not be a TTY (Rich/Mermaid). No "Loading credentials" on stderr.
 _gpt_plain_send() {
   local tmp err code CREDS PY tok=()
   CREDS="$(_gpt_creds)" || exit 1

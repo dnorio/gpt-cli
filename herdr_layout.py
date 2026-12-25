@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Separa ChatGPT e Grok — um workspace cada, sem 3 painéis amontoados."""
+"""Separate ChatGPT and Grok — one workspace each, no stacked triple panes."""
 from __future__ import annotations
 
 import json
@@ -125,7 +125,7 @@ def _start_chatgpt_in_pane(pane_id: str) -> None:
 
 
 def _dedupe_chatgpt_workspaces() -> None:
-    """Fecha painéis ChatGPT vazios duplicados (mesmo título, sem agente)."""
+    """Close duplicate empty ChatGPT panes (same title, no agent)."""
     panes = _panes()
     agents = _agents()
     agent_panes = set(agents.values())
@@ -146,7 +146,7 @@ def _dedupe_chatgpt_workspaces() -> None:
         if p.get("agent") in ("chatgpt", "grok", "codex"):
             continue
         _close_pane(pid)
-    # Shell zumbi no workspace ChatGPT (split extra sem agente)
+    # Zombie shell in ChatGPT workspace (extra split without agent)
     for p in panes:
         pid = p.get("pane_id")
         if not pid or pid == keep or pid in agent_panes:
@@ -192,7 +192,7 @@ def separate(*, focus_chatgpt: bool = False) -> None:
         if root:
             _start_chatgpt_in_pane(root)
 
-    # Grok: só um painel agente no workspace Grok/projects
+    # Grok: single agent pane in Grok/projects workspace
     if grok_pane:
         gp = next((x for x in panes if x.get("pane_id") == grok_pane), None)
         gws = (gp or {}).get("workspace_id")
@@ -203,7 +203,7 @@ def separate(*, focus_chatgpt: bool = False) -> None:
             elif lb == "projects":
                 _rename_workspace(gws, GROK_LABEL)
 
-    # Fecha lixo: mesmo workspace que grok/chatgpt mas sem agente na lista
+    # Close junk: same workspace as grok/chatgpt but agent not in list
     panes = _panes()
     agents = _agents()
     agent_panes = set(agents.values())
@@ -228,7 +228,7 @@ def separate(*, focus_chatgpt: bool = False) -> None:
             title = (p.get("title") or "") + (p.get("display_agent") or "")
             if pid in agent_panes:
                 continue
-            # shell zumbi (ex. antigo Grok Build sem agent)
+            # zombie shell (e.g. old Grok Build without agent)
             if "Grok Build" in title or p.get("display_agent") == "Grok Build":
                 _close_pane(pid)
             elif lb == GROK_LABEL and len(plist) > 1 and p.get("agent_status") == "unknown":

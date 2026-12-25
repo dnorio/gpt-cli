@@ -54,11 +54,11 @@ def main() -> int:
         if name in agents:
             print(f"OK: {name} @ {agents[name]}")
         else:
-            print(f"FAIL: {name} não está em herdr agent list")
+            print(f"FAIL: {name} not in herdr agent list")
             ok = False
 
     if ok:
-        print("OK: integração Herdr (chatgpt + grok)")
+        print("OK: Herdr integration (chatgpt + grok)")
         return 0
     return 1
 

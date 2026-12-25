@@ -1,6 +1,6 @@
 # Workspace
 
-- Reply to the user in the language they use (default Portuguese if unclear).
+- Reply to the user in the language they use (default English if unclear).
 - Code and shell tools only touch the `--workspace` directory passed to the agent. Ignore web sandbox paths such as `/mnt/data`.
 - Before editing a repository, `read_file` its `AGENTS.md` or `README` and follow project rules.
 - `git fetch` before invasive git work; never commit secrets; prefer small, evidenced changes (`rg`, `git status`, tests).

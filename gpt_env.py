@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HERDR_* + status do agente chatgpt."""
+"""HERDR_* + chatgpt agent status."""
 from __future__ import annotations
 
 import json
