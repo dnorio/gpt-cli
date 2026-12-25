@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.1] - 2026-12-25
+
+### Added
+- Ratatui chat (`GPT_TUI=1`); line REPL default (no raw-mode hang in agents/WSL).
+- `gpt-core` creds tests + `tests/test_rust_cli.py` dry-run/doctor regression.
+
+### Fixed
+- TUI: `/list` and sends off UI thread; capped log redraw; compile fix in REPL.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
@@ -30,6 +39,7 @@
 
 English public release, Herdr integration, Rust launcher (delegated to Python).
 
+[0.7.1]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.1
 [0.7.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.0
 [0.6.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.6.0
 [0.5.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.5.0

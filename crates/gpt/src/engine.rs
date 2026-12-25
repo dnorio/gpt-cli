@@ -34,11 +34,26 @@ pub fn send(message: &str, conversation_id: Option<&str>) -> Result<()> {
 }
 
 pub fn repl() -> Result<()> {
-    use std::io::{self, Write};
-    use std::io::BufRead;
+    use std::io::IsTerminal;
 
     let c = client()?;
-    eprintln!("ChatGPT (Rust) — /list /quit · model {}", model());
+    let m = model();
+    // Line REPL default — ratatui only when GPT_TUI=1 (avoids raw-mode hangs in agents/WSL).
+    let want_tui = std::env::var("GPT_TUI").ok().as_deref() == Some("1");
+
+    if want_tui
+        && std::io::stdin().is_terminal()
+        && std::io::stdout().is_terminal()
+    {
+        return crate::tui::run_chat(c, m);
+    }
+    repl_stdio(c, m)
+}
+
+fn repl_stdio(c: ChatClient, model: String) -> Result<()> {
+    use std::io::{self, BufRead, Write};
+
+    eprintln!("ChatGPT (Rust) — /list /quit · model {model} · GPT_TUI=1 for UI");
     let mut thread = ThreadState::new_chat();
     loop {
         print!("chatgpt› ");

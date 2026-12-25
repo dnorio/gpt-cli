@@ -248,7 +248,18 @@ pub fn run_interactive(system_path: Option<&Path>) -> Result<()> {
 }
 
 /// Safe path join helper for tests.
-#[allow(dead_code)]
+#[cfg(test)]
+mod tests {
+    use super::inside_root;
+    use std::path::PathBuf;
+
+    #[test]
+    fn path_escape_rejected() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        assert!(inside_root(&root, "../outside").is_err());
+    }
+}
+
 fn is_safe_rel(path: &str) -> bool {
     Path::new(path)
         .components()

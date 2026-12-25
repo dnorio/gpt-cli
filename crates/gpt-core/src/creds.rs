@@ -180,3 +180,45 @@ mod dirs {
         std::env::var_os("HOME").map(std::path::PathBuf::from)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn headers_to_creds_maps_sentinel_and_device() {
+        let mut h = HashMap::new();
+        h.insert("authorization".into(), "Bearer tok".into());
+        h.insert("cookie".into(), "a=1".into());
+        h.insert(
+            "openai-sentinel-chat-requirements-token".into(),
+            "cr".into(),
+        );
+        h.insert("openai-sentinel-turnstile-token".into(), "tu".into());
+        h.insert("openai-sentinel-proof-token".into(), "pr".into());
+        h.insert("oai-device-id".into(), "dev".into());
+        let c = headers_to_creds(&h).expect("creds");
+        assert!(c.sentinel_ok());
+        assert_eq!(c.device.as_deref(), Some("dev"));
+    }
+
+    #[test]
+    fn headers_to_creds_requires_auth_and_cookie() {
+        let h = HashMap::new();
+        assert!(headers_to_creds(&h).is_err());
+    }
+
+    #[test]
+    fn save_and_load_roundtrip() {
+        let path = std::env::temp_dir().join(format!("gpt-creds-test-{}.json", std::process::id()));
+        let mut h = HashMap::new();
+        h.insert("authorization".into(), "Bearer x".into());
+        h.insert("cookie".into(), "k=v".into());
+        let c = headers_to_creds(&h).unwrap();
+        save_credentials(&path, &c).unwrap();
+        let loaded = load_credentials(&path).unwrap();
+        assert_eq!(loaded.auth, c.auth);
+        let _ = std::fs::remove_file(path);
+    }
+}

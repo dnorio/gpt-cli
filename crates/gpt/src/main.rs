@@ -5,6 +5,7 @@ mod engine;
 mod env_cmd;
 mod run;
 mod sync;
+mod tui;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};

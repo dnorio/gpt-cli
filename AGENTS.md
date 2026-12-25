@@ -46,7 +46,7 @@ Never commit or log: `creds.json`, `tokens.json`, `.env`, auth-server tokens, ca
 
 | Command | Implementation |
 |---------|----------------|
-| default / `chat` | Rust REPL (`engine.rs`) |
+| default / `chat` | Line REPL; `GPT_TUI=1` → ratatui (`tui.rs`) |
 | `agent` / `harness` | `gpt-harness` (TTY); `GPT_LEGACY=1` → Python gpty |
 | `sync` | `gpt-cdp` |
 | `doctor` / `check` | `doctor.rs` |
@@ -66,7 +66,7 @@ Product engine is **here**, not `dnorio/gpty`. Fork is archived/reference; PoW i
 
 ## Open engineering (not blockers)
 
-- Ratatui chat/harness TUI (stdin REPL/harness today)
+- Ratatui harness TUI (`gpt agent` still line REPL)
 - Rust auth server + `www/`
 - Automatic sentinel refresh / Node challenge without CDP bundle
 - Richer SSE (`v` patches), context compaction in harness
