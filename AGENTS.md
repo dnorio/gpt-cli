@@ -10,7 +10,7 @@
 | `crates/gpt/Cargo.toml` | `package.version` (binary; must match `/VERSION`) |
 | `CHANGELOG.md` | `## [X.Y.Z]` at top |
 
-Workspace library crates (`gpt-core`, `gpt-pow`, `gpt-cdp`, `gpt-harness`) use `0.7.0+` aligned with release; bump together on release.
+Workspace library crates (`gpt-core`, `gpt-pow`, `gpt-cdp`, `gpt-harness`) use `version.workspace` (= `/VERSION`); bump together on release.
 
 **After meaningful work:** commit **and push** `main` in the **same** turn (do not ask “want push?”).
 

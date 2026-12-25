@@ -4,10 +4,23 @@ on:
     branches: [main]
   pull_request:
 jobs:
-  pytest:
+  rust:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p gpt-core -p gpt-harness -p gpt-cdp
+      - run: cargo build --release -p gpt-cli
+
+  pytest:
+    needs: rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p gpt-cli
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

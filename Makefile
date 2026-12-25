@@ -5,7 +5,7 @@ RUST_DIR := crates/gpt
 .PHONY: test rust rust-install
 
 test:
-	cargo test -p gpt-core -p gpt-harness -- --nocapture 2>/dev/null || cargo test -p gpt-core -- --nocapture
+	cargo test -p gpt-core -p gpt-harness -p gpt-cdp -- --nocapture 2>/dev/null || cargo test -p gpt-core -p gpt-harness -- --nocapture
 	pytest -q
 
 rust:

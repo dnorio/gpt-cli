@@ -74,7 +74,7 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
-      - run: cp scripts/install-release.sh dist/install-release.sh && chmod +x dist/install-release.sh
+      - run: mkdir -p dist && cp scripts/install-release.sh dist/install-release.sh && chmod +x dist/install-release.sh
       - uses: softprops/action-gh-release@v2
         with:
           files: |

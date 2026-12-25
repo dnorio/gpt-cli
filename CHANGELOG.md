@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.2] - 2026-12-25
+
+### Fixed
+- CI: ruff on `test_rust_cli.py`, Rust job + release `mkdir dist`.
+- `make test` / GHA build `gpt` before pytest CLI regression.
+
 ## [0.7.1] - 2026-12-25
 
 ### Added
@@ -39,6 +45,7 @@
 
 English public release, Herdr integration, Rust launcher (delegated to Python).
 
+[0.7.2]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.2
 [0.7.1]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.1
 [0.7.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.0
 [0.6.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.6.0
