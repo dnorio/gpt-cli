@@ -1,7 +1,9 @@
 //! Ratatui chat UI — network only on background threads.
 
 use anyhow::{Context, Result};
-use crossterm::event::{self, Event, KeyCode, KeyModifiers};
+use crossterm::event::{
+    self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyCode, KeyModifiers,
+};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen};
 use crossterm::ExecutableCommand;
 use gpt_core::{ChatClient, SendResult, ThreadState};
@@ -11,6 +13,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph, Wrap};
 use ratatui::Frame;
 use std::io::stdout;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
@@ -37,6 +40,8 @@ struct App {
     quit: bool,
     active_job: u64,
     last_draw: Instant,
+    paste_path: PathBuf,
+    _paste_temp: tempfile::TempDir,
 }
 
 enum WorkerMsg {
@@ -48,12 +53,23 @@ enum WorkerMsg {
         id: u64,
         body: Result<String, String>,
     },
+    PasteDone {
+        id: u64,
+        body: Result<String, String>,
+    },
 }
 
 pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
     enable_raw_mode().context("raw mode")?;
     let mut out = stdout();
+    out.execute(EnableBracketedPaste)
+        .context("bracketed paste")?;
     out.execute(EnterAlternateScreen).context("alt screen")?;
+    let paste_temp = tempfile::Builder::new()
+        .prefix("gpt-paste-")
+        .tempdir()
+        .context("paste tempdir")?;
+    let paste_path = paste_temp.path().to_path_buf();
     let backend = ratatui::backend::CrosstermBackend::new(out);
     let mut terminal = ratatui::Terminal::new(backend).context("terminal")?;
     let client = Arc::new(client);
@@ -62,7 +78,7 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
         messages: vec![ChatMsg {
             role: "system",
             body: format!(
-                "ChatGPT · {model} · Enter send · Ctrl+C drop wait · /new /list /quit · Esc quit"
+                "ChatGPT · {model} · Ctrl+V paste (xclip/wl-paste) · Enter send · /paste · /new /list /quit"
             ),
         }],
         cached_log: Vec::new(),
@@ -75,6 +91,8 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
         quit: false,
         active_job: 0,
         last_draw: Instant::now(),
+        paste_path: paste_path.clone(),
+        _paste_temp: paste_temp,
     };
 
     let (tx, rx) = mpsc::channel();
@@ -92,7 +110,14 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
 
         let poll_ms = if app.busy { 80 } else { IDLE_POLL_MS };
         if event::poll(Duration::from_millis(poll_ms))? {
-            if let Event::Key(key) = event::read()? {
+            match event::read()? {
+                Event::Paste(text) => {
+                    if !app.busy {
+                        app.input.push_str(&text);
+                        app.log_dirty = true;
+                    }
+                }
+                Event::Key(key) => {
                 if app.busy
                     && key.code == KeyCode::Char('c')
                     && key.modifiers.contains(KeyModifiers::CONTROL)
@@ -150,12 +175,19 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
                         app.input.pop();
                         app.log_dirty = true;
                     }
+                    KeyCode::Char('v') | KeyCode::Char('V')
+                        if key.modifiers.contains(KeyModifiers::CONTROL) =>
+                    {
+                        spawn_paste(&mut app, &tx);
+                    }
                     KeyCode::Char(c) => {
                         app.input.push(c);
                         app.log_dirty = true;
                     }
                     _ => {}
                 }
+                }
+                _ => {}
             }
         }
 
@@ -176,6 +208,24 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
                             });
                             app.scroll = 0;
                             app.status.clear();
+                        }
+                        Err(e) => app.status = e,
+                    }
+                    app.log_dirty = true;
+                }
+                WorkerMsg::PasteDone { id, body } => {
+                    if app.active_job != 0 && id != app.active_job {
+                        continue;
+                    }
+                    app.busy = false;
+                    app.active_job = 0;
+                    match body {
+                        Ok(chunk) => {
+                            if !app.input.is_empty() && !chunk.starts_with("[!!") {
+                                app.input.push(' ');
+                            }
+                            app.input.push_str(&chunk);
+                            app.status = "Pasted.".into();
                         }
                         Err(e) => app.status = e,
                     }
@@ -205,8 +255,23 @@ pub fn run_chat(client: ChatClient, model: String) -> Result<()> {
 
     disable_raw_mode().ok();
     let mut out = stdout();
+    let _ = out.execute(DisableBracketedPaste);
     let _ = out.execute(LeaveAlternateScreen);
     Ok(())
+}
+
+fn spawn_paste(app: &mut App, tx: &mpsc::Sender<WorkerMsg>) {
+    app.busy = true;
+    app.status = "Reading clipboard…".into();
+    app.log_dirty = true;
+    let job = JOB_SEQ.fetch_add(1, Ordering::Relaxed);
+    app.active_job = job;
+    let dir = app.paste_path.clone();
+    let tx = tx.clone();
+    std::thread::spawn(move || {
+        let body = crate::clipboard::paste_clipboard(&dir).map_err(|e| e.to_string());
+        let _ = tx.send(WorkerMsg::PasteDone { id: job, body });
+    });
 }
 
 fn rebuild_log_cache(app: &mut App) {
@@ -253,6 +318,10 @@ fn handle_slash(
         "/new" => {
             app.thread = ThreadState::new_chat();
             app.status = "New chat.".into();
+            Ok(true)
+        }
+        "/paste" => {
+            spawn_paste(app, tx);
             Ok(true)
         }
         "/list" => {

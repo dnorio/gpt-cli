@@ -23,7 +23,7 @@ Or `make rust-install` / `./install.sh`.
 
 | Command | Notes |
 |---------|--------|
-| `gpt` / `gpt chat` | Line REPL · `GPT_TUI=1` for ratatui |
+| `gpt` / `gpt chat` | Line REPL (`/paste`, images) · `GPT_TUI=1` adds Ctrl+V |
 | `gpt agent` | Harness (`list_files`, `read_file`, `shell`) |
 | `gpt sync` | `--no-reload`, `--sniff-send`, `--wait`, `--auto` |
 | `gpt doctor` | Creds, CDP, Herdr, repo secret scan |

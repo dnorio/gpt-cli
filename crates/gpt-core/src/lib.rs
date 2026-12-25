@@ -1,5 +1,6 @@
 //! Native ChatGPT web API client (no Python runtime).
 
+mod attachments;
 mod client;
 mod creds;
 mod error;

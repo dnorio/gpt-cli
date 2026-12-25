@@ -273,6 +273,12 @@ impl ChatClient {
                 "missing chatreq/turnstile/proof — run gpt sync (Chrome CDP)".into(),
             ));
         }
+        let (message, images) = crate::attachments::extract_images(message)?;
+        if message.trim().is_empty() && images.is_empty() {
+            return Err(CoreError::Other(anyhow::anyhow!(
+                "message must contain text or an image"
+            )));
+        }
         let referer = match &thread.conversation_id {
             Some(id) => format!("{BASE}/c/{id}"),
             None => format!("{BASE}/c/WEB:{}", Uuid::new_v4()),
@@ -298,6 +304,11 @@ impl ChatClient {
         }
         extra.push(("x-oai-turn-trace-id", &trace_id));
 
+        let uploaded: Vec<crate::attachments::UploadedImage> = images
+            .iter()
+            .map(|img| crate::attachments::upload_image(self, img, &referer))
+            .collect::<Result<Vec<_>, _>>()?;
+
         let body = self.base_body(CONVERSATION)?;
         let prepare = self.base_body(PREPARE)?;
         let parent = thread.parent_message_id.as_str();
@@ -306,10 +317,19 @@ impl ChatClient {
         prepare_body["parent_message_id"] = json!(parent);
         prepare_body["model"] = json!(self.model);
         prepare_body["client_prepare_dispatch"] = json!("immediate");
-        prepare_body["client_prepare_source"] = json!("context_change");
+        prepare_body["client_prepare_source"] = json!(if uploaded.is_empty() {
+            "context_change"
+        } else {
+            "file_picker"
+        });
         if let Some(obj) = prepare_body.as_object_mut() {
             obj.remove("partial_query");
-            obj.remove("attachment_mime_types");
+            if uploaded.is_empty() {
+                obj.remove("attachment_mime_types");
+            } else {
+                let mimes: Vec<&str> = images.iter().map(|i| i.mime_type.as_str()).collect();
+                obj.insert("attachment_mime_types".into(), json!(mimes));
+            }
         }
 
         let prepare_bytes = serde_json::to_vec(&prepare_body)?;
@@ -341,13 +361,27 @@ impl ChatClient {
         if let Some(cid) = &thread.conversation_id {
             send_body["conversation_id"] = json!(cid);
         }
-        let user_msg = json!({
+        let mut user_msg = json!({
             "id": Uuid::new_v4().to_string(),
             "author": { "role": "user" },
             "create_time": chrono::Utc::now().timestamp() as f64,
             "content": { "content_type": "text", "parts": [message] },
             "metadata": { "selected_sources": [], "submission_mode": "manual_send", "serialization_metadata": { "custom_symbol_offsets": [] } }
         });
+        if !uploaded.is_empty() {
+            let mut parts: Vec<Value> = uploaded.iter().map(|u| u.part.clone()).collect();
+            if !message.trim().is_empty() {
+                parts.push(Value::String(message.clone()));
+            }
+            user_msg["content"] = json!({
+                "content_type": "multimodal_text",
+                "parts": parts,
+            });
+            let attachments: Vec<Value> = uploaded.iter().map(|u| u.attachment.clone()).collect();
+            if let Some(meta) = user_msg.get_mut("metadata").and_then(|v| v.as_object_mut()) {
+                meta.insert("attachments".into(), json!(attachments));
+            }
+        }
         send_body["messages"] = json!([user_msg]);
 
         let mut send_extra = extra.clone();
@@ -416,6 +450,53 @@ impl ChatClient {
             body["force_parallel_switch"] = json!("auto");
         }
         Ok(body)
+    }
+
+    pub(crate) fn post_json(
+        &self,
+        api_path: &str,
+        referer: &str,
+        body: &[u8],
+        accept: &str,
+    ) -> Result<Value, CoreError> {
+        let extra = [
+            ("accept", accept),
+            ("content-type", "application/json"),
+            ("x-openai-target-path", api_path),
+            ("x-openai-target-route", api_path),
+        ];
+        let headers = self.map_headers(CONVERSATION, referer, Some(body.len()), &extra)?;
+        let resp = self
+            .http
+            .post(format!("{BASE}{api_path}"))
+            .headers(headers)
+            .body(body.to_vec())
+            .send()?;
+        self.check(resp.status(), api_path)?;
+        Ok(resp.json()?)
+    }
+
+    pub(crate) fn post_stream(
+        &self,
+        api_path: &str,
+        referer: &str,
+        body: &[u8],
+    ) -> Result<String, CoreError> {
+        let extra = [
+            ("accept", "text/event-stream"),
+            ("content-type", "application/json"),
+            ("x-openai-target-path", api_path),
+            ("x-openai-target-route", api_path),
+        ];
+        let headers = self.map_headers(CONVERSATION, referer, Some(body.len()), &extra)?;
+        let resp = self
+            .http
+            .post(format!("{BASE}{api_path}"))
+            .headers(headers)
+            .body(body.to_vec())
+            .send()?;
+        self.check(resp.status(), api_path)?;
+        Ok(resp.text()?)
     }
 }
 

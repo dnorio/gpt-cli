@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.3] - 2026-12-25
+
+### Added
+- Clipboard paste: `Ctrl+V` + bracketed paste in `GPT_TUI=1` chat; `/paste` in REPL/TUI.
+- Image upload via `[!!path]` markers (clipboard image → temp file → ChatGPT file API).
+
+### Notes
+- Needs `wl-paste` (Wayland) or `xclip` (X11). WSL: install `xclip`, use `export DISPLAY=:0` or `/paste`.
+
 ## [0.7.2] - 2026-12-25
 
 ### Fixed
@@ -45,6 +54,7 @@
 
 English public release, Herdr integration, Rust launcher (delegated to Python).
 
+[0.7.3]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.3
 [0.7.2]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.2
 [0.7.1]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.1
 [0.7.0]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.0

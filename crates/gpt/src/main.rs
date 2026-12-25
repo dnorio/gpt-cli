@@ -1,5 +1,6 @@
 mod cfg;
 mod cdp;
+mod clipboard;
 mod doctor;
 mod engine;
 mod env_cmd;

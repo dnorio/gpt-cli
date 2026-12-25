@@ -53,22 +53,43 @@ pub fn repl() -> Result<()> {
 fn repl_stdio(c: ChatClient, model: String) -> Result<()> {
     use std::io::{self, BufRead, Write};
 
-    eprintln!("ChatGPT (Rust) — /list /quit · model {model} · GPT_TUI=1 for UI");
+    eprintln!(
+        "ChatGPT (Rust) — /paste /list /quit · model {model} · GPT_TUI=1 for UI + Ctrl+V"
+    );
     let mut thread = ThreadState::new_chat();
+    let mut injected: Option<String> = None;
     loop {
         print!("chatgpt› ");
         io::stdout().flush()?;
-        let mut line = String::new();
-        let n = io::stdin().read_line(&mut line)?;
-        if n == 0 {
-            break;
-        }
+        let line = if let Some(s) = injected.take() {
+            s
+        } else {
+            let mut line = String::new();
+            let n = io::stdin().read_line(&mut line)?;
+            if n == 0 {
+                break;
+            }
+            line.trim().to_string()
+        };
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
         if line == "/quit" || line == "/q" {
             break;
+        }
+        if line == "/paste" {
+            let dir = std::env::temp_dir().join(format!("gpt-paste-{}", std::process::id()));
+            match crate::clipboard::paste_clipboard(&dir) {
+                Ok(chunk) => {
+                    injected = Some(chunk);
+                    continue;
+                }
+                Err(e) => {
+                    eprintln!("paste: {e}");
+                    continue;
+                }
+            }
         }
         if line == "/list" {
             for t in c.list_threads(30)? {
