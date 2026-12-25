@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.4] - 2026-12-25
+
+### Fixed
+- Clipboard: `arboard` first (WSL/X11/Wayland), xclip/wl-paste fallback.
+- `install.sh` installs Rust `gpt` and sets `GPT_TUI=1` in `~/.config/gpt-cli/env.sh`.
+
 ## [0.7.3] - 2026-12-25
 
 ### Added
@@ -54,6 +60,7 @@
 
 English public release, Herdr integration, Rust launcher (delegated to Python).
 
+[0.7.4]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.4
 [0.7.3]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.3
 [0.7.2]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.2
 [0.7.1]: https://github.com/dnorio/gpt-cli/releases/tag/v0.7.1

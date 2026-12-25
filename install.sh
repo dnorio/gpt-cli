@@ -35,4 +35,16 @@ for f in gpt-kill gpt-restart _gpt-exec.sh; do
   [[ -f "$ROOT/bin/$f" ]] && install -m 755 "$ROOT/bin/$f" "$BIN/$f"
 done
 
-echo "gpt-cli $(cat "$ROOT/VERSION") → $CFG + $BIN/gpt"
+VER="$(cat "$ROOT/VERSION")"
+echo "gpt-cli ${VER} → $CFG + $BIN/gpt"
+if [[ -x "$BIN/gpt" ]]; then
+  got="$("$BIN/gpt" --version 2>/dev/null | awk '{print $NF}')"
+  if [[ -n "$got" && "$got" != "$VER" ]]; then
+    echo "warning: $BIN/gpt reports $got (expected $VER) — reinstall from $ROOT" >&2
+  fi
+fi
+ENV_SH="$CFG/env.sh"
+if [[ -f "$ENV_SH" ]] && ! grep -q '^export GPT_TUI=' "$ENV_SH" 2>/dev/null; then
+  printf '\n# Rust chat UI (Ctrl+V paste)\nexport GPT_TUI=1\n' >>"$ENV_SH"
+  echo "appended GPT_TUI=1 to $ENV_SH"
+fi

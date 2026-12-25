@@ -87,6 +87,8 @@ enum Commands {
         args: Vec<String>,
     },
     Probe,
+    /// Print clipboard text or image marker (debug paste)
+    Paste,
 }
 
 fn main() -> Result<()> {
@@ -123,6 +125,10 @@ fn main() -> Result<()> {
         Some(Commands::Herdr) => run::shell_bin("gpt-herdr", &[])?,
         Some(Commands::Cli { args }) => legacy_gpty(&args)?,
         Some(Commands::Probe) => probe()?,
+        Some(Commands::Paste) => {
+            let dir = std::env::temp_dir().join(format!("gpt-paste-{}", std::process::id()));
+            println!("{}", clipboard::paste_clipboard(&dir)?);
+        }
     }
     Ok(())
 }
